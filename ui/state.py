@@ -15,8 +15,8 @@ def seed(key: str, param: str, options: Sequence, default: Any, encode: Callable
     if value is None and _STARTED not in st.session_state and param in st.query_params:
         wanted = st.query_params[param]
         value = next((o for o in options if encode(o) == wanted), None)
-    if value is None or value not in options:
-        value = default
+    if value not in options:  # kod yangilangach sessiyadagi obyekt eski sinfdan bo'lishi mumkin: matni bo'yicha topamiz
+        value = next((o for o in options if value is not None and str(o) == str(value)), default)
     st.session_state[key] = value
     return value
 

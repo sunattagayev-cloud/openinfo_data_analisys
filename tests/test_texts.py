@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import os
 import re
 from pathlib import Path
 from string import Formatter
@@ -36,6 +37,17 @@ def test_placeholders_match_in_all_languages():
             found = [{"text" if n == "full" else n for n in f} for f in found]
         assert found[0] == found[1] == found[2], key
         assert all(text.strip() for text in texts), key
+
+
+def test_edited_locale_file_is_read_again(tmp_path, monkeypatch):
+    from openinfo import i18n
+    file = tmp_path / "ui.txt"
+    file.write_text("app.title | a | b | c\n", encoding="utf-8")
+    monkeypatch.setattr(i18n, "LOCALES", tmp_path)
+    assert Translator("uz")("app.title") == "a"
+    file.write_text("app.title | yangi | b | c\n", encoding="utf-8")
+    os.utime(file, ns=(1, 1))
+    assert Translator("uz")("app.title") == "yangi"
 
 
 def test_every_metric_and_ratio_has_a_name():

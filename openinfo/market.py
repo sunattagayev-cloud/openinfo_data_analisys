@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from statistics import median
 
@@ -72,6 +73,17 @@ def load_market(sector: str, folder: Path = DATA) -> Market | None:
     data = json.loads(path.read_text(encoding="utf-8"))
     return Market(sector, data["updated"], {m["id"]: Member(m["id"], m["name"], m["short"], m["ticker"], m["branch"], m["periods"], m.get("flags", {}))
                                            for m in data["members"]})
+
+
+@lru_cache(maxsize=8)
+def _loaded(sector: str, modified: float) -> Market | None:
+    return load_market(sector)
+
+
+def shared_market(sector: str) -> Market | None:
+    """Xotirada saqlanadigan jamlanma: fayl yangilansa yoki modul qayta yuklansa, qaytadan o'qiladi."""
+    path = DATA / f"{sector}.json"
+    return _loaded(sector, path.stat().st_mtime) if path.exists() else None
 
 
 # --- O'rin va ulush ---------------------------------------------------------------

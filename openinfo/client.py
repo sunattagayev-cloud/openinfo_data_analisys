@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from functools import lru_cache
 from typing import Any
 
 import requests
@@ -85,3 +86,9 @@ class OpenInfoClient:
             return min(float(response.headers.get("Retry-After", "")), 90.0)
         except ValueError:
             return float(2 ** attempt)
+
+
+@lru_cache(maxsize=1)
+def shared_client() -> OpenInfoClient:
+    """Butun ilova uchun bitta ulanish. Kesh shu modulda, shuning uchun modul bilan birga yangilanadi."""
+    return OpenInfoClient()

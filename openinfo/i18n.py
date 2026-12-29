@@ -17,10 +17,19 @@ UNITS = ((1e9, "trn"), (1e6, "bn"), (1e3, "mn"), (1.0, "th"))
 _ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 
-@lru_cache(maxsize=1)
+LOCALES = Path(__file__).parent / "locales"
+
+
 def messages() -> dict[str, tuple[str, ...]]:
+    """Barcha matnlar. `locales/` dagi fayl tahrirlansa, qaytadan o'qiladi."""
+    files = sorted(LOCALES.glob("*.txt"))
+    return _read(tuple((path, path.stat().st_mtime_ns) for path in files))
+
+
+@lru_cache(maxsize=1)
+def _read(files: tuple[tuple[Path, int], ...]) -> dict[str, tuple[str, ...]]:
     table: dict[str, tuple[str, ...]] = {}
-    for path in sorted((Path(__file__).parent / "locales").glob("*.txt")):
+    for path, _ in files:
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if not line.strip() or line.startswith("#"):
                 continue
@@ -37,13 +46,14 @@ class Translator:
     def __init__(self, language: str = "uz"):
         self.language = language if language in LANGUAGES else "uz"
         self._index = list(LANGUAGES).index(self.language)
+        self._messages = messages()
 
     def __call__(self, key: str, **values) -> str:
-        text = messages()[key][self._index]
+        text = self._messages[key][self._index]
         return text.format(**values) if values else text
 
     def has(self, key: str) -> bool:
-        return key in messages()
+        return key in self._messages
 
     def metric(self, key: str) -> str:
         return self(f"metric.{key}")

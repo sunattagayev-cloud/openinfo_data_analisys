@@ -1,6 +1,7 @@
 """Ilovaning o'zini mock API bilan boshidan oxirigacha yurgizish."""
 from __future__ import annotations
 
+import sys
 import threading
 from io import BytesIO
 from pathlib import Path
@@ -96,6 +97,27 @@ def test_language_change_keeps_the_organization(app):
     choose(app, "NAMUNA BANK")
     app.segmented_control(key="lang").set_value("en").run()
     assert clean(app) and app.session_state["org-bank"].inn == "999999999" and "Strengths" in subheaders(app)
+
+
+def test_app_survives_a_code_update(app, monkeypatch):
+    """Kod yangilanganda Streamlit barcha modullarni qayta yuklaydi, sessiya va keshlar esa eskiligicha qoladi."""
+    monkeypatch.setenv("OPENINFO_BASE_URL", config.BASE_URL)
+    app.query_params.update({"org": "201589828", "period": "2025Q4"})  # Asakabank: bozor bazasida boshqa davrlari ham bor
+    app.run()
+    assert clean(app)
+    ours = {name: module for name, module in sys.modules.items() if name.split(".")[0] in ("openinfo", "ui")}
+    try:
+        for name in ours:
+            del sys.modules[name]
+        app.segmented_control(key="lang").set_value("ru").run()
+        assert sys.modules["openinfo.periods"] is not ours["openinfo.periods"]
+        assert clean(app) and "Сильные стороны" in subheaders(app)
+        box = next(b for b in app.selectbox if b.key == "org-bank")
+        assert len([o for o in box.options if "Asakabank" in o]) == 1
+    finally:
+        for name in [n for n in sys.modules if n.split(".")[0] in ("openinfo", "ui")]:
+            del sys.modules[name]
+        sys.modules.update(ours)
 
 
 def test_search_by_inn(app):

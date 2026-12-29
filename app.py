@@ -8,10 +8,10 @@ import streamlit as st
 
 from openinfo.analysis import layout, metric
 from openinfo.catalog import Organization, ReportRef, find_reports, load_directory, search_organizations
-from openinfo.client import OpenInfoClient, OpenInfoError
+from openinfo.client import OpenInfoError, shared_client
 from openinfo.config import ENDPOINTS, SECTORS
 from openinfo.i18n import LANGUAGES, Translator
-from openinfo.market import DATA, Market, Position, load_market, parse_key, period_key, position
+from openinfo.market import Market, Position, parse_key, period_key, position, shared_market
 from openinfo.narrative import build_narrative
 from openinfo.periods import Period
 from openinfo.service import Series, build_series
@@ -31,40 +31,27 @@ st.html(theme.css(theme.palette(), state.seed("size", "size", list(theme.FONT_SI
 
 
 # --- Keshlangan so'rovlar: openinfo.uz so'rovlar sonini cheklaydi ----------------
-
-@st.cache_resource
-def client() -> OpenInfoClient:
-    return OpenInfoClient()
-
+# Bu yerda st.cache_resource ishlatilmaydi: kod yangilanganda Streamlit modullarni qayta yuklaydi, u esa eski modul
+# obyektlarini saqlab qoladi va ular yangilari bilan mos kelmaydi. Doimiy obyektlar o'z modulida keshlanadi.
 
 @st.cache_data(ttl=6 * HOUR, show_spinner=False)
 def directory(sector: str) -> list[Organization]:
-    return load_directory(client(), sector)
+    return load_directory(shared_client(), sector)
 
 
 @st.cache_data(ttl=HOUR, show_spinner=False)
 def search(sector: str, text: str) -> list[Organization]:
-    return search_organizations(client(), sector, text)
+    return search_organizations(shared_client(), sector, text)
 
 
 @st.cache_data(ttl=HOUR, show_spinner=False)
 def reports(sector: str, organization: Organization) -> list[ReportRef]:
-    return find_reports(client(), sector, organization)
+    return find_reports(shared_client(), sector, organization)
 
 
 @st.cache_data(ttl=24 * HOUR, max_entries=500, show_spinner=False)
 def report(endpoint: str, report_id: int) -> dict:
-    return client().get_report(ENDPOINTS[endpoint], report_id)
-
-
-@st.cache_resource(max_entries=8, show_spinner=False)
-def _market(sector: str, modified: float) -> Market | None:
-    return load_market(sector)
-
-
-def market_of(sector: str) -> Market | None:
-    path = DATA / f"{sector}.json"
-    return _market(sector, path.stat().st_mtime) if path.exists() else None
+    return shared_client().get_report(ENDPOINTS[endpoint], report_id)
 
 
 # --- Sozlamalar -------------------------------------------------------------------
@@ -117,9 +104,12 @@ def choose_organization() -> tuple[str, Organization | None]:
         found = search(sector, query) if query else []
     if found:
         options = found
-        chosen = chosen if chosen in found else found[0] if len(found) == 1 else None
+        known = chosen and any(o.id == chosen.id for o in found)
+        chosen = chosen if known else found[0] if len(found) == 1 else None
     elif query:
         right.caption(t("pick.nothing"))
+    if chosen:
+        chosen = next((o for o in options if o.id == chosen.id), chosen)
     if chosen and chosen not in options:
         options = [chosen, *options]
     st.session_state[key] = chosen
@@ -371,7 +361,7 @@ def main() -> None:
         kind, period, count = choose_period(refs)
         state.finish()
         st.divider()
-        market = market_of(sector)
+        market = shared_market(sector)
         with st.spinner(t("load.reports")):
             series = build_series(report, refs, kind, period, count, market, organization.id)
         if series.current.is_empty:
