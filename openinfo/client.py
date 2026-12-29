@@ -1,0 +1,79 @@
+"""openinfo.uz API mijozi: sahifalash, qayta urinish va tushunarli xatolar."""
+from __future__ import annotations
+
+import time
+from typing import Any
+
+import requests
+
+from .config import PAGE_SIZE, Endpoint
+
+
+class OpenInfoError(RuntimeError):
+    """Foydalanuvchiga ko'rsatish mumkin bo'lgan xato."""
+
+
+class OpenInfoClient:
+    RETRY_STATUSES = {429, 500, 502, 503, 504}
+
+    def __init__(self, timeout: tuple[float, float] = (10, 60), retries: int = 3, sleep=time.sleep):
+        self._timeout = timeout
+        self._retries = retries
+        self._sleep = sleep
+        self._session = requests.Session()
+        self._session.headers.update({
+            "Accept": "application/json",
+            "Accept-Language": "ru",  # satr nomlari ruscha keladi, bir xil bo'lib tursin
+            "User-Agent": "openinfo-data-analysis/1.0",
+        })
+
+    def list_reports(self, endpoint: Endpoint, search: str | None = None, max_pages: int = 1) -> list[dict]:
+        """Hisobotlar ro'yxati, eng yangisi birinchi. Moliyaviy raqamlar bu yerda bo'lmaydi."""
+        rows: list[dict] = []
+        for page in range(1, max_pages + 1):
+            params: dict[str, Any] = {"page": page, "page_size": PAGE_SIZE}
+            if search:
+                params["search"] = search
+            data = self._get(endpoint.url, params)
+            rows.extend(data.get("results") or [])
+            if not data.get("next"):
+                break
+        return rows
+
+    def get_report(self, endpoint: Endpoint, report_id: int) -> dict:
+        """Bitta hisobotning to'liq mazmuni."""
+        return self._get(f"{endpoint.url}{int(report_id)}/", None)
+
+    def _get(self, url: str, params: dict | None) -> dict:
+        for attempt in range(self._retries + 1):
+            last = attempt == self._retries
+            try:
+                response = self._session.get(url, params=params, timeout=self._timeout)
+            except requests.RequestException as exc:
+                if last:
+                    raise OpenInfoError(
+                        "openinfo.uz serveriga ulanib bo'lmadi. Internet aloqasini tekshirib, qayta urinib ko'ring."
+                    ) from exc
+                self._sleep(2 ** attempt)
+                continue
+            if response.status_code in self.RETRY_STATUSES and not last:
+                self._sleep(self._delay(response, attempt))
+                continue
+            if response.status_code == 429:
+                raise OpenInfoError("openinfo.uz so'rovlar sonini chekladi. Bir necha daqiqadan keyin qayta urinib ko'ring.")
+            if response.status_code == 404:
+                raise OpenInfoError("So'ralgan hisobot openinfo.uz saytida topilmadi.")
+            if not response.ok:
+                raise OpenInfoError(f"openinfo.uz xato qaytardi (HTTP {response.status_code}).")
+            try:
+                return response.json()
+            except ValueError as exc:
+                raise OpenInfoError("openinfo.uz kutilmagan formatda javob qaytardi.") from exc
+        raise AssertionError("unreachable")
+
+    @staticmethod
+    def _delay(response: requests.Response, attempt: int) -> float:
+        try:
+            return min(float(response.headers.get("Retry-After", "")), 30.0)
+        except ValueError:
+            return float(2 ** attempt)
