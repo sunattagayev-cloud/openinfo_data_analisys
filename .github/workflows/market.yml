@@ -1,0 +1,46 @@
+name: Bozor bazasi
+
+# Barcha tashkilotlarning so'nggi hisobotlarini yig'ib, bozor o'rni uchun jamlanma tayyorlaydi.
+# Xom ma'lumot `market-data` shoxida (bitta commit, tarix yig'ilmaydi), tayyor jamlanma `main` da turadi.
+on:
+  schedule:
+    - cron: "23 21 * * 6" # yakshanba, Toshkent vaqti bilan 02:23
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Faqat shu manzillar (vergul bilan), bo'sh bo'lsa hammasi"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Avvalgi xom ma'lumot
+        run: |
+          mkdir -p raw
+          if git fetch -q --depth 1 origin market-data; then git archive FETCH_HEAD | tar -x -C raw; fi
+      - name: Yangi hisobotlarni yuklash
+        env:
+          ONLY: ${{ inputs.only }}
+        run: python -m tools.market_fetch --raw raw --only "$ONLY"
+      - name: Xom ma'lumotni saqlash
+        if: always()
+        run: |
+          cd raw
+          git init -q -b market-data .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Bozor bazasi uchun xom ma'lumot"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" market-data

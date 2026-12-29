@@ -20,6 +20,7 @@ class OpenInfoClient:
         self._timeout = timeout
         self._retries = retries
         self._sleep = sleep
+        self.last_headers: dict[str, str] = {}
         self._session = requests.Session()
         self._session.headers.update({
             "Accept": "application/json",
@@ -31,14 +32,18 @@ class OpenInfoClient:
         """Hisobotlar ro'yxati, eng yangisi birinchi. Moliyaviy raqamlar bu yerda bo'lmaydi."""
         rows: list[dict] = []
         for page in range(1, max_pages + 1):
-            params: dict[str, Any] = {"page": page, "page_size": PAGE_SIZE}
-            if search:
-                params["search"] = search
-            data = self._get(endpoint.url, params)
-            rows.extend(data.get("results") or [])
-            if not data.get("next"):
+            batch, has_next = self.list_page(endpoint, page, search)
+            rows.extend(batch)
+            if not has_next:
                 break
         return rows
+
+    def list_page(self, endpoint: Endpoint, page: int, search: str | None = None) -> tuple[list[dict], bool]:
+        params: dict[str, Any] = {"page": page, "page_size": PAGE_SIZE}
+        if search:
+            params["search"] = search
+        data = self._get(endpoint.url, params)
+        return data.get("results") or [], bool(data.get("next"))
 
     def get_report(self, endpoint: Endpoint, report_id: int) -> dict:
         """Bitta hisobotning to'liq mazmuni."""
@@ -56,6 +61,7 @@ class OpenInfoClient:
                     ) from exc
                 self._sleep(2 ** attempt)
                 continue
+            self.last_headers = dict(response.headers)
             if response.status_code in self.RETRY_STATUSES and not last:
                 self._sleep(self._delay(response, attempt))
                 continue
@@ -74,6 +80,6 @@ class OpenInfoClient:
     @staticmethod
     def _delay(response: requests.Response, attempt: int) -> float:
         try:
-            return min(float(response.headers.get("Retry-After", "")), 30.0)
+            return min(float(response.headers.get("Retry-After", "")), 90.0)
         except ValueError:
             return float(2 ** attempt)
