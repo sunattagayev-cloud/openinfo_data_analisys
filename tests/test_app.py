@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import threading
 from io import BytesIO
+from pathlib import Path
 
 import pytest
 
@@ -41,6 +42,16 @@ def subheaders(app):
 def test_start_page_has_no_errors(app):
     app.run()
     assert clean(app) and app.title[0].value == "Tashkilot moliyaviy tahlili"
+
+
+@pytest.mark.parametrize("dark, grey", [(False, "#575756"), (True, "#d6d6d5")])
+def test_logo_fits_the_theme(monkeypatch, dark, grey):
+    from base64 import b64decode
+
+    from ui import theme
+    monkeypatch.setattr(theme, "is_dark", lambda: dark)
+    svg = b64decode(theme.logo().split("base64,")[1].split('"')[0]).decode()
+    assert grey in svg and "#1d71b8" in svg and Path(theme.ICON).exists()
 
 
 @pytest.mark.parametrize("sector, name", [("bank", "NAMUNA BANK"), ("jsc", "metkombinat"), ("insurance", "ASIA INSURANCE"), ("microfinance", "AGAT CREDIT")])

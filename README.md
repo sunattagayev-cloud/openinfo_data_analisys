@@ -91,7 +91,7 @@ Sof foyda satri taxmin asosida almashtirilmaydi. Tushuntirib bo'lmagan nomuvofiq
 | `openinfo/signals.py` | Signal qoidalari |
 | `openinfo/narrative.py` | Matnli tahlil |
 | `openinfo/i18n.py`, `locales/` | Uch tildagi matnlar, raqam va davr formatlari |
-| `ui/` | Grafiklar, jadvallar, ranglar, Excel |
+| `ui/` | Grafiklar, jadvallar, ranglar, Excel; logotip `ui/assets/` papkasida |
 | `tools/` | Bozor bazasini yig'ish va jamlash |
 | `tests/` | Testlar, mock API va haqiqiy xatoli hisobotlar namunasi |
 

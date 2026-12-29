@@ -1,7 +1,9 @@
 """Ranglar va sahifa uslubi. Kunduzgi va tungi palitralar alohida tanlangan va tekshirilgan."""
 from __future__ import annotations
 
+from base64 import b64encode
 from dataclasses import dataclass
+from pathlib import Path
 
 import streamlit as st
 
@@ -44,6 +46,8 @@ DARK = Palette(
     other=("#4a4d54", "#ececec"), accent="#84b9f3", quiet="#2f5f99", increase="#338ced", decrease="#eb6263", total="#7d828a",
     good="#4cc764", warn="#e0a52e", bad="#ff8583", info="#9dbfe8")
 
+ASSETS = Path(__file__).parent / "assets"
+ICON = str(ASSETS / "icon.png")
 FONT_SIZES = {"small": 14.5, "normal": 16, "large": 18.5}
 
 
@@ -53,6 +57,14 @@ def is_dark() -> bool:
 
 def palette() -> Palette:
     return DARK if is_dark() else LIGHT
+
+
+def logo() -> str:
+    """Tashkilot logotipi. Tungi rejimda faqat kulrang harflar ochartiriladi: asl rangi qora fonda ko'rinmaydi."""
+    svg = (ASSETS / "logo.svg").read_text(encoding="utf-8")
+    if is_dark():
+        svg = svg.replace("#575756", "#d6d6d5")
+    return f'<img class="logo" alt="SNS Ratings" src="data:image/svg+xml;base64,{b64encode(svg.encode()).decode()}">'
 
 
 def css(p: Palette, size: str) -> str:
@@ -65,6 +77,7 @@ def css(p: Palette, size: str) -> str:
 _RULES = """
 .block-container {padding-top: 4rem; max-width: 1280px;}
 .stApp h1 {font-size: 2.1rem; padding-bottom: .3rem;} .stApp h2 {font-size: 1.7rem;} .stApp h3 {font-size: 1.35rem;}
+.logo {display: block; height: 4.4rem; width: auto; max-width: 100%;}
 .org-title {font-size: 1.55rem; font-weight: 650; line-height: 1.25; margin: 0; color: var(--ink);}
 .org-meta {color: var(--muted); font-size: .9rem; margin: .25rem 0 0;}
 .headline {font-size: 1.12rem; line-height: 1.5; margin: 1rem 0 .4rem; color: var(--ink); max-width: 62rem;}

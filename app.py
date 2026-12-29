@@ -25,7 +25,7 @@ SECTIONS = ("results", "balance", "market", "ratios", "data")
 
 language = state.seed("lang", "lang", list(LANGUAGES), "uz")
 t = Translator(language)
-st.set_page_config(page_title=f"{t('app.page_title')}: openinfo.uz", layout="wide")
+st.set_page_config(page_title=f"{t('app.page_title')}: openinfo.uz", page_icon=theme.ICON, layout="wide")
 st.html(theme.css(theme.palette(), state.seed("size", "size", list(theme.FONT_SIZES), "normal")))
 
 
@@ -69,8 +69,8 @@ def market_of(sector: str) -> Market | None:
 # --- Sozlamalar -------------------------------------------------------------------
 
 def header() -> None:
-    title, languages, settings = st.columns([4.2, 2.1, 1.3], vertical_alignment="bottom")
-    title.title(t("app.title"), anchor=False)
+    brand, languages, settings = st.columns([4.2, 2.1, 1.3], vertical_alignment="center")
+    brand.html(theme.logo())
     languages.segmented_control(t("set.language"), list(LANGUAGES), format_func=LANGUAGES.get, key="lang", required=True,
                                 label_visibility="collapsed")
     state.save("lang", st.session_state["lang"], "uz")
@@ -86,6 +86,7 @@ def header() -> None:
         st.pills(t("set.sections"), SECTIONS, format_func=lambda k: t(f"tab.{k}"), key="sections", selection_mode="multi")
         state.save("sections", ",".join(s for s in SECTIONS if s in st.session_state["sections"]), ",".join(SECTIONS))
         st.caption(t("set.saved"))
+    st.title(t("app.title"), anchor=False)
 
 
 def _choice(key: str, options: list, default, label, title: str) -> None:
