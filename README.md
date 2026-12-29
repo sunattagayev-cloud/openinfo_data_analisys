@@ -1,20 +1,29 @@
 # openinfo.uz: tashkilotning moliyaviy tahlili
 
-[openinfo.uz](https://openinfo.uz) saytida e'lon qilingan hisobotlar asosida bitta tashkilotni tahlil qiladigan veb-ilova. Tashkilotni tanlaysiz, ilova uning hisobotlarini API orqali oladi va grafiklar, koeffitsiyentlar hamda o'zbekcha xulosa matnini ko'rsatadi. Ma'lumotlar bazasi kerak emas.
+[openinfo.uz](https://openinfo.uz) saytida e'lon qilingan hisobotlar asosida bitta tashkilotni tahlil qiladigan veb-ilova: natijalar, balans, bozordagi o'rin, signallar va matnli xulosa. O'zbek, rus va ingliz tillarida ishlaydi. Ma'lumotlar bazasi kerak emas.
+
+**Ishlab turgan ilova:** https://moliyaviy-tahlil.streamlit.app/
 
 ![Dashboard](docs/dashboard.png)
+
+<details><summary>Tungi rejim, ingliz tilida</summary>
+
+![Tungi rejim](docs/dashboard-dark.png)
+
+</details>
 
 *Rasmdagi "Namuna Bank" sinov uchun to'qilgan, haqiqiy tashkilot emas.*
 
 ## Imkoniyatlar
 
 - **Tanlov:** banklar, sug'urta, aksiyadorlik jamiyatlari, mikromoliya; nomi, birja tikeri yoki STIR bo'yicha qidirish.
-- **Yillik tahlil:** oxirgi 2 yoki 3 yil.
-- **Choraklik tahlil:** tanlangan davr o'tgan yilning xuddi shu davri bilan solishtiriladi.
-- **Dashboard:** asosiy ko'rsatkichlar, natijalar dinamikasi, sof foyda nima hisobiga o'zgargani, balans tarkibi, koeffitsiyentlar.
-- **Matnli xulosa:** kuchli tomonlar va e'tibor talab qiladigan jihatlar.
-- **Ma'lumot sifati tekshiruvi:** hisobotning o'zidagi nomuvofiqliklar haqida ogohlantiradi.
-- **Excel:** natijani besh varaqli faylga yuklab olish.
+- **Davrlar:** yillik hisobotlar 2 yoki 3 yil kesimida, choraklik hisobot o'tgan yilning xuddi shu davri bilan.
+- **Dashboard:** asosiy ko'rsatkichlar, daromad va xarajat tarkibi, sof foyda nima hisobiga o'zgargani, choraklar dinamikasi, balans tarkibi, koeffitsiyentlar, ROE omillari.
+- **Bozordagi o'rin:** aktivlar, kreditlar, tushum va boshqa ko'rsatkichlar bo'yicha o'rin, ulush, yetakchilar va soha medianasi. Aksiyadorlik jamiyatlari o'z tarmog'i ichida ham solishtiriladi.
+- **Signallar:** xavf, diqqat, kuchli tomon va ma'lumot darajalarida.
+- **Xatolarni tuzatish:** noto'g'ri to'ldirilgan hisobotlar avtomatik tuzatiladi, har bir tuzatish ro'yxatda ko'rsatiladi.
+- **Interfeys:** uch til, kun/tun rejimi, matn o'lchami, ko'rinish va bo'limlarni tanlash. Tanlovlar havolada saqlanadi.
+- **Excel:** natijani tanlangan tilda yuklab olish.
 
 ## Ishga tushirish
 
@@ -38,24 +47,59 @@ Ilova `http://localhost:8501` manzilida ochiladi.
 
 GitHub Pages mos kelmaydi: openinfo.uz API brauzerdan boshqa domenga so'rov yuborishga ruxsat bermaydi (CORS), shuning uchun so'rovni server yuborishi kerak.
 
+## Bozor bazasi
+
+O'rin va mediana uchun barcha tashkilotlarning raqamlari kerak. Ularni har safar yuklab bo'lmaydi, shuning uchun GitHub Actions'dagi **Bozor bazasi** jarayoni (`.github/workflows/market.yml`) haftada bir marta, yakshanba kechasi ishlaydi:
+
+1. openinfo.uz'dan yangi va o'zgargan hisobotlarni oladi (daqiqasiga 90 so'rov, saytni zo'riqtirmaydi);
+2. xom ma'lumotni `market-data` shoxiga yozadi;
+3. xatolarni tuzatib, ixcham jamlanmani `data/market/` papkasiga joylaydi. Ilova shundan keyin o'zi yangilanadi.
+
+Qo'lda yangilash: GitHub'da **Actions → Bozor bazasi → Run workflow**.
+
+## Xatolar qanday tuzatiladi
+
+Har bir hisobot shaklida ichki tengliklar bor (masalan, sof kredit = brutto kredit − zaxira; jami aktivlar = satrlar yig'indisi). `openinfo/repair.py` shu tengliklarga tayanadi va raqamni faqat yagona izoh topilganda o'zgartiradi:
+
+| Holat | Nima qilinadi |
+|---|---|
+| Sof summa yoki yakun bo'sh qolgan | Boshqa satrlardan hisoblanadi |
+| Raqam bo'lim sarlavhasiga yoki qo'shni qatorga yozilgan | O'z qatoriga ko'chiriladi |
+| Qatorlar siljigan yoki almashib qolgan | Joyiga qaytariladi |
+| Bitta raqamda xato bor (nol tushib qolgan, raqamlar o'rni almashgan) | Barcha tengliklarga mos qiymat qo'yiladi |
+| Hisobot ming so'mda emas, so'mda topshirilgan | Tashkilotning boshqa davrlari bilan solishtirib, ming so'mga keltiriladi |
+| Bank balansning faqat bir qismini topshirgan | Keyingi chorak hisobotidan tiklanadi; imkoni bo'lmasa, ogohlantiriladi va balans ko'rsatkichlari hisoblanmaydi |
+
+Sof foyda satri taxmin asosida almashtirilmaydi. Tushuntirib bo'lmagan nomuvofiqliklar "Raqamlar" bo'limida alohida ko'rsatiladi.
+
 ## Loyiha tuzilishi
 
 | Fayl | Vazifasi |
 |---|---|
-| `app.py` | Sahifa: tanlov, kesh va bloklarni joylashtirish |
+| `app.py` | Sahifa: tanlov, sozlamalar, bo'limlar |
 | `openinfo/config.py` | API manzillari, sohalar, chorak kodlari |
 | `openinfo/client.py` | So'rovlar, sahifalash, cheklovda kutish |
 | `openinfo/catalog.py` | Tashkilotlar ro'yxati, qidiruv, hisobotlarni topish |
 | `openinfo/periods.py` | Hisobot davrini aniqlash |
 | `openinfo/schemas.py` | Hisobot satrlari qaysi ko'rsatkichga to'g'ri kelishi |
+| `openinfo/identities.py`, `repair.py` | Shakllardagi tengliklar va xatolarni tuzatish |
+| `openinfo/history.py` | O'lchov birligi va chala balanslarni aniqlash |
 | `openinfo/parser.py` | API javobini yagona ko'rinishga keltirish |
 | `openinfo/service.py` | Taqqoslanadigan davrlarni yig'ish |
-| `openinfo/analysis.py` | Koeffitsiyentlar, mo'ljallar, foyda omillari, sifat tekshiruvi |
-| `openinfo/narrative.py` | O'zbekcha xulosa matnlari (qoidalar asosida) |
-| `ui/` | Grafiklar, jadvallar, uslub, Excel |
-| `tests/` | Testlar va mahalliy mock API |
+| `openinfo/market.py` | Bozordagi o'rin, ulush, mediana |
+| `openinfo/analysis.py` | Koeffitsiyentlar, mo'ljallar, tarkib, foyda omillari |
+| `openinfo/signals.py` | Signal qoidalari |
+| `openinfo/narrative.py` | Matnli tahlil |
+| `openinfo/i18n.py`, `locales/` | Uch tildagi matnlar, raqam va davr formatlari |
+| `ui/` | Grafiklar, jadvallar, ranglar, Excel |
+| `tools/` | Bozor bazasini yig'ish va jamlash |
+| `tests/` | Testlar, mock API va haqiqiy xatoli hisobotlar namunasi |
 
-Koeffitsiyent qo'shish yoki mo'ljalni o'zgartirish uchun `openinfo/analysis.py`, matn iboralari uchun `openinfo/narrative.py` faylini tahrirlang.
+Tez-tez o'zgartiriladigan joylar:
+
+- **Matn yoki tarjima:** `openinfo/locales/*.txt`. Har satrda `kalit | o'zbekcha | русский | English`.
+- **Koeffitsiyent va mo'ljal:** `openinfo/analysis.py` dagi `RATIOS`.
+- **Signal chegarasi:** `openinfo/signals.py`.
 
 ## API haqida bilib qo'yish kerak
 
@@ -65,11 +109,13 @@ Koeffitsiyent qo'shish yoki mo'ljalni o'zgartirish uchun `openinfo/analysis.py`,
 - `quarter_no`: `2` = I chorak, `5` = I yarim yillik, `7` = 9 oylik. Raqamlar yil boshidan jamlangan.
 - `reporting_year` ishonchli emas: ba'zan unda topshirilgan sana turadi. Ilova davrni chorak kodi va e'lon sanasi bilan tekshiradi.
 - Mikromoliya tashkilotlarining yillik va eski choraklik hisobotlari `bank` bo'limida.
-- Summalar ming so'mda.
+- Summalar odatda ming so'mda, lekin ba'zi tashkilotlar so'mda topshiradi.
+- Bank choraklik hisobotidagi "davr boshi" ustuni ko'pincha oldingi chorak oxiriga teng.
 
 ## Cheklovlar
 
-- Raqamlar tashkilot e'lon qilganidek olinadi. Topilgan nomuvofiqliklar ko'rsatiladi, lekin tuzatilmaydi.
+- Avtomatik tuzatish hisobot ichidagi mantiqqa tayanadi. Muhim qaror oldidan raqamni asl hisobotdan tekshiring: havolasi sahifa pastida.
+- Bozordagi o'rin faqat shu davr uchun hisobot topshirgan tashkilotlar orasida hisoblanadi.
 - Koeffitsiyentlar davr oxiridagi qoldiqlarga nisbatan hisoblanadi; choraklik foyda yillik hisobga keltiriladi.
 - "Yaxshi / O'rtacha / E'tibor talab" bahosi umumiy amaliyotdagi mo'ljallarga asoslangan, rasmiy me'yor emas.
 - Tahlil axborot uchun, investitsiya tavsiyasi emas.

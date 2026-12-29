@@ -18,6 +18,7 @@ class Organization:
     name: str
     short_name: str
     ticker: str = ""
+    branch: str = ""  # OKONX bo'yicha ikki xonali tarmoq kodi
 
     @property
     def label(self) -> str:
@@ -25,7 +26,7 @@ class Organization:
         if self.ticker:
             parts.append(self.ticker)
         if self.inn:
-            parts.append(f"STIR {self.inn}")
+            parts.append(self.inn)
         return " · ".join(parts)
 
 
@@ -36,6 +37,11 @@ class ReportRef:
     kind: str
     period: Period
     pub_date: str
+
+
+def branch_code(okonh) -> str:
+    text = str(okonh or "").strip()
+    return text.zfill(5)[:2] if text.isdigit() and len(text) >= 4 else ""
 
 
 def is_microfinance(name: str) -> bool:
@@ -75,8 +81,10 @@ def find_reports(client: OpenInfoClient, sector_key: str, org: Organization) -> 
             period = detect_period(row, endpoint.kind)
             if period is None:
                 continue
-            ref = ReportRef(endpoint_key, int(row["id"]), endpoint.kind, period, row.get("pub_date") or "")
-            slot = (endpoint.kind, period)
+            # IV chorak hisoboti yillikning o'rnini bosadi (yillik hisobot bo'lsa, u ustun).
+            kind = "annual" if period.quarter == 4 else endpoint.kind
+            ref = ReportRef(endpoint_key, int(row["id"]), kind, period, row.get("pub_date") or "")
+            slot = (kind, period)
             # Bir davr uchun qayta topshirilgan bo'lsa, eng oxirgi e'lon qilingani olinadi.
             if slot not in chosen or ref.pub_date > chosen[slot].pub_date:
                 chosen[slot] = ref
@@ -105,6 +113,7 @@ def _organizations(rows: list[dict]) -> list[Organization]:
             id=org_id, inn=str(row.get("organization_inn") or ""), name=name,
             short_name=_clean(row.get("organization_short_name")) or name,
             ticker=ticker if re.fullmatch(r"[A-Z0-9,; ]{3,}", ticker) else "",
+            branch=branch_code(row.get("organization_okonh")),
         )
     return sorted(found.values(), key=lambda o: re.sub(r"[^\w ]", "", o.short_name).strip().lower())
 

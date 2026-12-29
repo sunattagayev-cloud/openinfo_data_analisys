@@ -1,0 +1,131 @@
+# Raqam birliklari va davrlar
+unit.trn | trln so'm | трлн сум | trn UZS
+unit.bn | mlrd so'm | млрд сум | bn UZS
+unit.mn | mln so'm | млн сум | m UZS
+unit.th | ming so'm | тыс. сум | k UZS
+short.trn | trln | трлн | trn
+short.bn | mlrd | млрд | bn
+short.mn | mln | млн | m
+short.th | ming | тыс. | k
+unit.days | kun | дн. | days
+unit.years | yil | г. | years
+unit.pp | f.p. | п.п. | pp
+unit.x | marta | раз | x
+period.4 | {year}-yil | {year} год | FY {year}
+period.1 | {year}-yil I chorak | I квартал {year} | Q1 {year}
+period.2 | {year}-yil I yarim yillik | I полугодие {year} | H1 {year}
+period.3 | {year}-yil 9 oylik | 9 месяцев {year} | 9M {year}
+quarter.short | {quarter} ch. {year} | {quarter} кв. {year} | {quarter} {year}
+# Gaplar
+say.headline | {period}: {text} | {period}. {full} | {period}: {text}
+say.value | {name} {now}ni tashkil etdi. | {name}: {now}. | {name} came to {now}.
+say.value_before | {name} {now}ni tashkil etdi, bir yil avval {before} edi. | {name}: {now}, годом ранее {before}. | {name} came to {now}, versus {before} a year earlier.
+say.flat | {name} deyarli o'zgarmadi: {now}. | {name}: почти без изменений, {now}. | {name} was nearly unchanged at {now}.
+say.times | {name} {times} barobar oshib, {now}ga yetdi (bir yil avval {before}). | {name}: рост в {times} раза, до {now} (годом ранее {before}). | {name} grew {times} times to {now} (from {before} a year earlier).
+say.up | {name} {pct} foizga oshib, {now}ga yetdi (bir yil avval {before}). | {name}: рост на {pct}%, до {now} (годом ранее {before}). | {name} rose {pct}% to {now} (from {before} a year earlier).
+say.down | {name} {pct} foizga kamayib, {now}ni tashkil etdi (bir yil avval {before}). | {name}: снижение на {pct}%, до {now} (годом ранее {before}). | {name} fell {pct}% to {now} (from {before} a year earlier).
+say.no_profit | Hisobotda sof foyda ko'rsatilmagan. | Чистая прибыль в отчете не указана. | Net profit is not reported.
+say.loss | Davr {now} zarar bilan yakunlandi. | Период завершен с убытком {now}. | The period ended with a loss of {now}.
+say.profit_to_loss | Bir yil avvalgi {before} foyda o'rniga {now} zarar ko'rildi. | Вместо прибыли {before} годом ранее получен убыток {now}. | A loss of {now} replaced last year's profit of {before}.
+say.loss_to_profit | Bir yil avvalgi {before} zarardan so'ng {now} sof foyda olindi. | После убытка {before} годом ранее получена чистая прибыль {now}. | Net profit of {now} followed last year's loss of {before}.
+say.loss_smaller | Zarar {before}dan {now}ga qisqardi. | Убыток сократился с {before} до {now}. | The loss narrowed from {before} to {now}.
+say.loss_bigger | Zarar {before}dan {now}ga ortdi. | Убыток вырос с {before} до {now}. | The loss widened from {before} to {now}.
+say.bridge_up | Sof foydani eng ko'p oshirgan omil: {name} ({value}). | Сильнее всего прибыль увеличил фактор «{name}» ({value}). | The largest positive driver of net profit was {name} ({value}).
+say.bridge_down | Sof foydani eng ko'p kamaytirgan omil: {name} ({value}). | Сильнее всего прибыль снизил фактор «{name}» ({value}). | The largest negative driver of net profit was {name} ({value}).
+say.cagr_up | {name} {years} yil ichida yiliga o'rtacha {pct} foizga o'sdi. | {name}: в среднем +{pct}% в год за {years} года. | {name} grew {pct}% a year on average over {years} years.
+say.cagr_down | {name} {years} yil ichida yiliga o'rtacha {pct} foizga kamaydi. | {name}: в среднем −{pct}% в год за {years} года. | {name} declined {pct}% a year on average over {years} years.
+say.last_quarter | Oxirgi chorakning o'zida sof natija {now}, bir yil avvalgi shu chorakda {before}. | Только за последний квартал чистый результат {now}, в том же квартале годом ранее {before}. | In the latest quarter alone the net result was {now}, versus {before} in the same quarter a year earlier.
+say.biggest_assets | Aktivlarning eng katta qismi, {share}, {name} hissasiga to'g'ri keladi{was}. | Крупнейшая часть активов: {name}, {share}{was}. | The largest asset group is {name} at {share}{was}.
+say.biggest_funding | Mablag' manbalarining eng katta qismi, {share}, {name} hissasiga to'g'ri keladi{was}. | Крупнейший источник средств: {name}, {share}{was}. | The largest funding source is {name} at {share}{was}.
+say.biggest_income | Daromadning asosiy manbai: {name}, {share}{was}. | Основной источник дохода: {name}, {share}{was}. | The main source of income is {name} at {share}{was}.
+say.biggest_expenses | Xarajatlarning eng katta qismi: {name}, {share}{was}. | Крупнейшая статья расходов: {name}, {share}{was}. | The largest expense item is {name} at {share}{was}.
+say.was |  (bir yil avval {before}) |  (годом ранее {before}) |  ({before} a year earlier)
+say.ratio | {name} {value}{was}: {insight}. | {name}: {value}{was}, {insight}. | {name} is {value}{was}: {insight}.
+say.ratio_plain | {name} {value}{was}. | {name}: {value}{was}. | {name} is {value}{was}.
+say.dupont | ROE {before} dan {now} ga o'zgardi, bunga eng ko'p ta'sir qilgan omil: {factor}. | ROE изменилась с {before} до {now}, главный фактор: {factor}. | ROE moved from {before} to {now}, driven mainly by {factor}.
+dupont.margin | foyda marjasi | маржа прибыли | profit margin
+dupont.turnover | aktivlar aylanishi | оборачиваемость активов | asset turnover
+dupont.leverage | kapital multiplikatori | финансовый рычаг | leverage
+say.no_assets_detail | Hisobotda aktivlar tarkibi to'ldirilmagan, faqat jami summa bor. | Структура активов в отчете не заполнена, указана только общая сумма. | The report gives only total assets, without a breakdown.
+say.market_rank | {name} bo'yicha {count} ta tashkilot ichida {rank}-o'rin{share}{was}. | {name}: {rank}-е место из {count}{share}{was}. | {name}: ranked {rank} of {count}{share}{was}.
+say.market_share | , bozor ulushi {share} | , доля рынка {share} | , market share {share}
+say.market_was | ; bir yil avval {rank}-o'rin | ; годом ранее {rank}-е место | ; {rank} a year earlier
+say.market_growth | {name}: tashkilotda {own}, bozorda {market}. | {name}: у организации {own}, по рынку {market}. | {name}: {own} for the company, {market} for the market.
+say.market_best | Soha medianasidan eng yaxshi ko'rsatkichlari: {names}. | Лучше медианы отрасли прежде всего: {names}. | Strongest versus the sector median: {names}.
+say.market_worst | Soha medianasidan eng ko'p ortda qolgani: {names}. | Сильнее всего отстает от медианы: {names}. | Furthest behind the sector median: {names}.
+say.market_item | {name} {value} (mediana {median}) | {name} {value} (медиана {median}) | {name} {value} (median {median})
+# Signallar
+sig.profit_up | Sof foyda bir yilda {pct} foizga oshgan. | Чистая прибыль за год выросла на {pct}%. | Net profit rose {pct}% over the year.
+sig.profit_down | Sof foyda bir yilda {pct} foizga kamaygan. | Чистая прибыль за год снизилась на {pct}%. | Net profit fell {pct}% over the year.
+sig.loss | Davr zarar bilan yakunlangan: {value}. | Период завершен с убытком: {value}. | The period ended with a loss: {value}.
+sig.turned_profit | Zarardan foydaga chiqilgan. | Организация вышла из убытка в прибыль. | The company moved from loss to profit.
+sig.last_quarter_loss | Yil boshidan foyda bor, lekin oxirgi chorakning o'zi zarar bilan yakunlangan: {value}. | С начала года есть прибыль, но последний квартал убыточен: {value}. | Year-to-date is profitable, but the latest quarter alone was a loss: {value}.
+sig.streak_up | {name} {years} yildan beri uzluksiz o'smoqda. | {name}: рост {years} года подряд. | {name} has grown {years} years in a row.
+sig.streak_down | {name} {years} yildan beri uzluksiz pasaymoqda. | {name}: снижение {years} года подряд. | {name} has declined {years} years in a row.
+sig.equity_negative | O'z kapitali manfiy: majburiyatlar aktivlardan ko'p. | Собственный капитал отрицательный: обязательства превышают активы. | Equity is negative: liabilities exceed assets.
+sig.equity_down | O'z kapitali bir yilda {pct} foizga qisqargan. | Собственный капитал за год сократился на {pct}%. | Equity shrank {pct}% over the year.
+sig.ratio | {name} {value}: {insight}. | {name}: {value}, {insight}. | {name} {value}: {insight}.
+sig.loans_vs_deposits | Kreditlar ({a}) depozitlardan ({b}) tezroq o'smoqda: o'sish qimmatroq resurslarga tayanmoqda. | Кредиты ({a}) растут быстрее депозитов ({b}): рост опирается на более дорогие ресурсы. | Loans ({a}) are growing faster than deposits ({b}): growth relies on costlier funding.
+sig.deposits_up | Depozitlar bir yilda {pct} foizga oshgan: resurs bazasi mustahkamlanmoqda. | Депозиты за год выросли на {pct}%: ресурсная база укрепляется. | Deposits grew {pct}% over the year: the funding base is strengthening.
+sig.lending_down | Kredit portfeli bir yilda {pct} foizga qisqargan. | Кредитный портфель за год сократился на {pct}%. | The loan portfolio shrank {pct}% over the year.
+sig.provisions_jump | Zaxiraga ajratmalar {a}, kredit portfeli esa {b} o'zgargan: portfel sifati yomonlashayotgan bo'lishi mumkin. | Отчисления в резервы изменились на {a}, портфель на {b}: качество портфеля может ухудшаться. | Provisions changed {a} against {b} for loans: portfolio quality may be weakening.
+sig.accrued_jump | Olinmagan hisoblangan foizlar ({a}) portfeldan ({b}) tezroq o'smoqda: muammoli kreditlar yashirin to'planayotgan bo'lishi mumkin. | Начисленные проценты ({a}) растут быстрее портфеля ({b}): возможен скрытый рост проблемных кредитов. | Accrued interest ({a}) is growing faster than loans ({b}): problem loans may be building up.
+sig.costs_faster | Xarajatlar ({a}) daromaddan ({b}) tezroq o'smoqda. | Расходы ({a}) растут быстрее доходов ({b}). | Costs ({a}) are growing faster than income ({b}).
+sig.costs_slower | Daromad ({b}) xarajatlardan ({a}) tezroq o'smoqda: samaradorlik oshmoqda. | Доходы ({b}) растут быстрее расходов ({a}): эффективность повышается. | Income ({b}) is growing faster than costs ({a}): efficiency is improving.
+sig.repo | Majburiyatlarning {share} foizi REPO: bu qisqa muddatli va qimmat resurs. | {share}% обязательств приходится на РЕПО: это короткий и дорогой ресурс. | Repo makes up {share}% of liabilities: a short-term, costly source.
+sig.one_off | Operatsion daromadning {share} foizi «boshqa foizsiz daromad»dan: bu bir martalik tushum bo'lishi mumkin. | {share}% операционного дохода дают «прочие непроцентные доходы»: они могут быть разовыми. | "Other non-interest income" makes up {share}% of operating income and may be one-off.
+sig.ppop_negative | Daromad operatsion xarajatlarni ham qoplamayapti. | Доходы не покрывают даже операционные расходы. | Income does not even cover operating expenses.
+sig.receivables_faster | Debitorlik qarzi ({a}) tushumdan ({b}) tezroq o'smoqda: to'lovlarni undirish sekinlashgan. | Дебиторская задолженность ({a}) растет быстрее выручки ({b}): сбор платежей замедлился. | Receivables ({a}) are growing faster than revenue ({b}): collection has slowed.
+sig.inventory_faster | Zaxiralar ({a}) sotuv tannarxidan ({b}) tezroq o'smoqda: mahsulot omborda to'planayotgan bo'lishi mumkin. | Запасы ({a}) растут быстрее себестоимости продаж ({b}): продукция может залеживаться. | Inventories ({a}) are growing faster than cost of sales ({b}): goods may be piling up.
+sig.cash_down | {name} bir yilda {pct} foizga kamaygan. | {name}: снижение за год на {pct}%. | {name} fell {pct}% over the year.
+sig.margin_up | Yalpi marja {value} yaxshilangan. | Валовая маржа улучшилась на {value}. | Gross margin improved by {value}.
+sig.margin_down | Yalpi marja {value} yomonlashgan: tannarx tushumdan tezroq o'sgan. | Валовая маржа ухудшилась на {value}: себестоимость росла быстрее выручки. | Gross margin worsened by {value}: costs grew faster than revenue.
+sig.fx_loss | Kurs farqidan sof zarar {value}: valyutadagi majburiyatlar xatari bor. | Чистый убыток от курсовых разниц {value}: есть валютный риск. | Net FX loss of {value}: there is currency risk.
+sig.fx_gain | Kurs farqidan sof daromad soliqqacha foydaning {share} foiziga teng: bu asosiy faoliyat natijasi emas. | Чистый доход от курсовых разниц равен {share}% прибыли до налога: это не результат основной деятельности. | Net FX gains equal {share}% of pre-tax profit, which is not an operating result.
+sig.debt_up | Kredit va qarzlar bir yilda {pct} foizga oshgan. | Кредиты и займы за год выросли на {pct}%. | Debt grew {pct}% over the year.
+sig.debt_down | Kredit va qarzlar bir yilda {pct} foizga kamaygan. | Кредиты и займы за год снизились на {pct}%. | Debt fell {pct}% over the year.
+sig.noncore_profit | Asosiy faoliyat zararli, sof foyda boshqa daromadlar hisobiga shakllangan. | Основная деятельность убыточна, чистая прибыль получена за счет прочих доходов. | Core operations lose money; net profit came from other income.
+sig.working_capital | Aylanma kapital manfiy ({value}): qisqa muddatli majburiyatlar joriy aktivlardan ko'p. | Оборотный капитал отрицательный ({value}): краткосрочные обязательства больше текущих активов. | Working capital is negative ({value}): short-term liabilities exceed current assets.
+sig.capex_phase | Aktivlarning {share} foizi tugallanmagan kapital qo'yilmalarda: ular hali daromad keltirmayapti. | {share}% активов приходится на незавершенные капвложения: они пока не приносят доход. | Construction in progress is {share}% of assets and does not earn income yet.
+sig.overdue | Muddati o'tgan qarzdorlik bor: {value}. | Есть просроченная задолженность: {value}. | There is overdue debt: {value}.
+sig.premiums_up | Sug'urta mukofotlari bir yilda {pct} foizga oshgan. | Страховые премии за год выросли на {pct}%. | Written premiums grew {pct}% over the year.
+sig.premiums_down | Sug'urta mukofotlari bir yilda {pct} foizga kamaygan. | Страховые премии за год снизились на {pct}%. | Written premiums fell {pct}% over the year.
+sig.underwriting_loss | Sug'urta faoliyatining o'zi zararli, natijani investitsiya daromadi ushlab turibdi. | Сама страховая деятельность убыточна, результат держится на инвестиционном доходе. | Underwriting itself is loss-making; investment income supports the result.
+sig.reserves_faster | Sug'urta zaxiralari ({a}) mukofotlardan ({b}) tezroq o'smoqda: kutilayotgan to'lovlar ko'paymoqda. | Страховые резервы ({a}) растут быстрее премий ({b}): ожидаемые выплаты увеличиваются. | Insurance reserves ({a}) are growing faster than premiums ({b}): expected payouts are rising.
+sig.retention_up | O'zida qoldirish darajasi {value} oshgan: xatarning ko'proq qismi kompaniyada qolmoqda. | Уровень удержания вырос на {value}: больше риска остается в компании. | Retention rose by {value}: the company keeps more of the risk.
+sig.retention_down | O'zida qoldirish darajasi {value} pasaygan: xatar ko'proq qayta sug'urtalovchilarga o'tkazilmoqda. | Уровень удержания снизился на {value}: больше риска передается перестраховщикам. | Retention fell by {value}: more risk is passed to reinsurers.
+sig.receivables_heavy | Aktivlarning {share} foizi debitorlik qarzida: mablag' hali undirilmagan. | {share}% активов приходится на дебиторскую задолженность: средства еще не получены. | Receivables are {share}% of assets: the money has not been collected yet.
+sig.rank_up | {name} bo'yicha bozordagi o'rin yaxshilangan: {before} → {now}. | {name}: место на рынке улучшилось, {before} → {now}. | {name}: market rank improved, {before} → {now}.
+sig.rank_down | {name} bo'yicha bozordagi o'rin pasaygan: {before} → {now}. | {name}: место на рынке ухудшилось, {before} → {now}. | {name}: market rank slipped, {before} → {now}.
+sig.outgrow | {name} bozordan tez o'smoqda: {own}, bozorda {market}. | {name}: рост быстрее рынка, {own} против {market}. | {name} is outgrowing the market: {own} versus {market}.
+sig.lag | {name} bozordan ortda qolmoqda: {own}, bozorda {market}. | {name}: отставание от рынка, {own} против {market}. | {name} is lagging the market: {own} versus {market}.
+sig.top_quartile | {name} bo'yicha sohaning eng yaxshi 25 foizida: {value}, mediana {median}. | {name}: в лучших 25% отрасли, {value} при медиане {median}. | {name}: in the sector's top 25%, {value} versus a median of {median}.
+sig.bottom_quartile | {name} bo'yicha sohaning eng past 25 foizida: {value}, mediana {median}. | {name}: в худших 25% отрасли, {value} при медиане {median}. | {name}: in the sector's bottom 25%, {value} versus a median of {median}.
+severity.good | Yaxshi | Хорошо | Good
+severity.info | Ma'lumot | К сведению | Note
+severity.warn | Diqqat | Внимание | Watch
+severity.bad | Xavf | Риск | Risk
+topic.result | Natija | Результат | Results
+topic.growth | O'sish | Рост | Growth
+topic.market | Bozor | Рынок | Market
+topic.balance | Balans | Баланс | Balance
+# Tuzatishlar
+fix.missing | {name}: qator bo'sh edi, boshqa satrlardan hisoblandi: {new}. | {name}: строка была пустой, рассчитана по другим строкам: {new}. | {name}: the line was empty and was calculated from other lines: {new}.
+fix.alias | {name}: raqam bo'lim sarlavhasiga yozilgan edi, o'z qatoriga ko'chirildi: {new}. | {name}: сумма стояла в строке заголовка, перенесена в свою строку: {new}. | {name}: the figure was typed in the section header and was moved to its own line: {new}.
+fix.value | {name}: {old} boshqa satrlarga mos emas, {new} bilan almashtirildi. | {name}: {old} не согласуется с другими строками, заменено на {new}. | {name}: {old} contradicts other lines and was replaced with {new}.
+fix.extra | {name}: ortiqcha raqam olib tashlandi ({old}). | {name}: лишняя сумма исключена ({old}). | {name}: a stray figure was removed ({old}).
+fix.shift | {name}: raqamlar qo'shni qatorlarga siljigan edi, joyiga qaytarildi. | {name}: суммы были сдвинуты в соседние строки, возвращены на место. | {name}: figures had slipped to neighbouring lines and were put back.
+fix.unit | {name}: raqamlar ming so'mda emas, boshqa birlikda topshirilgan, ming so'mga keltirildi. | {name}: суммы поданы не в тысячах сумов, приведены к тысячам. | {name}: figures were not filed in thousands of UZS and were converted.
+fix.restored | {name}: balans chala topshirilgan ({old}), keyingi chorak hisobotidagi to'liq raqamlardan tiklandi ({new}). | {name}: баланс подан не полностью ({old}), восстановлен по данным следующего квартала ({new}). | {name}: the balance was filed incompletely ({old}) and was restored from the next quarter's report ({new}).
+fix.section.report | Butun hisobot | Весь отчет | Whole report
+fix.section.balance | Balans | Баланс | Balance sheet
+fix.section.income | Moliyaviy natija | Финансовые результаты | Income statement
+fix.minor | Asosiy ko'rsatkichlarga ta'sir qilmaydigan mayda tuzatishlar: {count} ta. | Мелкие исправления, не влияющие на основные показатели: {count}. | Minor corrections with no effect on key figures: {count}.
+warn.broken | {name}: hisobotdagi yakun satrlar yig'indisiga mos emas, sababini aniqlab bo'lmadi (tafovut {gap}). | {name}: итог не совпадает с суммой строк, причину определить не удалось (расхождение {gap}). | {name}: the total does not match its lines and the cause is unclear (gap {gap}).
+warn.partial | {period} balansi chala topshirilganga o'xshaydi: aktivlar {now}, qo'shni davrlarda {near} atrofida. Shu sababli bu davrning balansga bog'liq ko'rsatkichlari hisoblanmadi. | Баланс за {period} похож на неполный: активы {now}, в соседних периодах около {near}. Поэтому показатели этого периода, связанные с балансом, не рассчитаны. | The {period} balance looks incomplete: assets are {now}, versus about {near} in adjacent periods. Balance-based figures for this period were not calculated.
+warn.restated | {period} sof foydasi keyingi hisobotda boshqacha ko'rsatilgan: {a} va {b}. | Чистая прибыль за {period} в следующем отчете указана иначе: {a} и {b}. | Net profit for {period} differs in the later report: {a} and {b}.
+warn.restored_year | {period} hisoboti saytda topilmadi, raqamlar {later} hisobotidagi taqqoslama ustunlardan olindi. | Отчет за {period} на сайте не найден, данные взяты из сравнительных колонок отчета за {later}. | The {period} report was not found; figures come from the comparative columns of the {later} report.
+warn.missing_year | {period} hisoboti saytda topilmadi. | Отчет за {period} на сайте не найден. | The {period} report was not found.
+sig.ratio_median | {name} {value} (soha medianasi {median}): {insight}. | {name}: {value} (медиана отрасли {median}), {insight}. | {name} {value} (sector median {median}): {insight}.
+sig.pulls_ahead | {name} bozordan tez o'smoqda ({own}, bozorda {market}), o'rin {before} → {now}. | {name}: рост быстрее рынка ({own} против {market}), место {before} → {now}. | {name} is outgrowing the market ({own} versus {market}), rank {before} → {now}.
+sig.falls_behind | {name} bozordan ortda qolmoqda ({own}, bozorda {market}), o'rin {before} → {now}. | {name}: отставание от рынка ({own} против {market}), место {before} → {now}. | {name} is falling behind the market ({own} versus {market}), rank {before} → {now}.

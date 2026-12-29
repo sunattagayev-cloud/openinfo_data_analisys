@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import threading
+from io import BytesIO
 
 import pytest
 
@@ -19,52 +20,90 @@ def app(monkeypatch):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     monkeypatch.setattr(config, "BASE_URL", f"http://127.0.0.1:{server.server_port}/reports")
     st.cache_data.clear()
-    yield AppTest.from_file("../app.py", default_timeout=60).run()
+    yield AppTest.from_file("../app.py", default_timeout=60)
     server.shutdown()
 
 
 def choose(app, text):
-    box = app.selectbox[0]
+    box = next(b for b in app.selectbox if b.key.startswith("org-"))
     index = next(i for i, option in enumerate(box.options) if text in option)
     return box.select_index(index).run()
 
 
+def clean(app):
+    return not app.exception and not app.error
+
+
+def subheaders(app):
+    return [s.value for s in app.subheader]
+
+
 def test_start_page_has_no_errors(app):
-    assert not app.exception and not app.error
+    app.run()
+    assert clean(app) and app.title[0].value == "Tashkilot moliyaviy tahlili"
 
 
-def test_bank_annual_three_years(app):
-    choose(app, "NAMUNA BANK")
-    assert not app.exception and not app.error
-    assert "Koeffitsiyentlar" in [s.value for s in app.subheader]
-
-
-@pytest.mark.parametrize("sector, name", [("jsc", "metkombinat"), ("insurance", "ASIA INSURANCE"), ("microfinance", "AGAT CREDIT")])
-def test_other_sectors(app, sector, name):
-    app.segmented_control[0].set_value(sector).run()
+@pytest.mark.parametrize("sector, name", [("bank", "NAMUNA BANK"), ("jsc", "metkombinat"), ("insurance", "ASIA INSURANCE"), ("microfinance", "AGAT CREDIT")])
+@pytest.mark.parametrize("language, title", [("uz", "Signallar"), ("ru", "Сигналы"), ("en", "Signals")])
+def test_every_sector_in_every_language(app, sector, name, language, title):
+    app.query_params["lang"] = language
+    app.query_params["sector"] = sector
+    app.run()
     choose(app, name)
-    assert not app.exception and not app.error
-    assert "Xulosa" in [s.value for s in app.subheader]
+    assert clean(app)
+    assert {"uz": "Kuchli tomonlar", "ru": "Сильные стороны", "en": "Strengths"}[language] in subheaders(app)
+
+
+def test_link_restores_the_same_view(app):
+    app.query_params.update({"org": "201589828", "period": "2025Q4", "years": "2", "view": "page", "sections": "results,ratios", "lang": "en"})
+    app.run()
+    assert clean(app)
+    assert [h.value for h in app.header] == ["Results", "Ratios"]
+    assert app.session_state["years"] == 2 and app.session_state["org-bank"].short_name == "Asakabank"
+
+
+def test_choices_are_written_to_the_link(app):
+    app.run()
+    app.segmented_control(key="lang").set_value("ru").run()
+    choose(app, "NAMUNA BANK")
+    app.segmented_control(key="kind").set_value("quarter").run()
+    app.segmented_control(key="size").set_value("large").run()
+    assert clean(app)
+    found = {key: value[0] if isinstance(value, list) else value for key, value in dict(app.query_params).items()}
+    assert found["lang"] == "ru" and found["org"] == "999999999" and found["period"] == "2026Q3" and found["size"] == "large"
+
+
+def test_language_change_keeps_the_organization(app):
+    app.run()
+    choose(app, "NAMUNA BANK")
+    app.segmented_control(key="lang").set_value("en").run()
+    assert clean(app) and app.session_state["org-bank"].inn == "999999999" and "Strengths" in subheaders(app)
 
 
 def test_search_by_inn(app):
+    app.run()
     app.text_input[0].set_value("201589828").run()
-    assert not app.exception and app.selectbox[0].options == ["Asakabank · ASBU · STIR 201589828"]
+    box = next(b for b in app.selectbox if b.key == "org-bank")
+    assert clean(app) and box.options == ["Asakabank · ASBU · 201589828"]
 
 
-def test_excel_export_has_all_sheets():
-    from io import BytesIO
-
+@pytest.mark.parametrize("language", ["uz", "ru", "en"])
+def test_excel_export_has_all_sheets(language):
     from openpyxl import load_workbook
 
+    from openinfo.i18n import Translator
+    from openinfo.market import position
     from openinfo.narrative import build_narrative
     from openinfo.periods import Period
     from openinfo.service import build_series
+    from openinfo.signals import build_signals
     from ui.export import to_excel
 
-    from .test_core import pick, refs_of
+    from .helpers import make_market, pick, refs_of
 
+    t = Translator(language)
     series = build_series(pick, refs_of(("bank_annual", 902), ("bank_annual", 903)), "annual", Period(2025), 2)
-    book = load_workbook(BytesIO(to_excel(series, build_narrative(series), ["izoh"], "Namuna")))
-    assert len(book.sheetnames) == 5
-    assert [c.value for c in book["Ko'rsatkichlar, mln so'm"][1]][2:4] == ["2024-yil", "2025-yil"]
+    place = position(make_market(Period(2025)), series.current, series.previous, 9001, "Namuna")
+    book = load_workbook(BytesIO(to_excel(series, build_narrative(series, place, t), build_signals(series, place, t), place, "Namuna", t)))
+    assert len(book.sheetnames) == 6
+    assert [c.value for c in book.worksheets[1][1]][2:4] == [t.period(Period(2024)), t.period(Period(2025))]

@@ -1,0 +1,171 @@
+# kalit | o'zbekcha | русский | English
+group.profitability | Rentabellik | Рентабельность | Profitability
+group.efficiency | Samaradorlik | Эффективность | Efficiency
+group.quality | Kredit sifati | Качество кредитов | Asset quality
+group.stability | Barqarorlik | Устойчивость | Solvency
+group.liquidity | Likvidlik | Ликвидность | Liquidity
+group.insurance | Sug'urta faoliyati | Страховая деятельность | Underwriting
+# Nomlari
+ratio.roa | Aktivlar rentabelligi (ROA) | Рентабельность активов (ROA) | Return on assets (ROA)
+ratio.roe | Kapital rentabelligi (ROE) | Рентабельность капитала (ROE) | Return on equity (ROE)
+ratio.nim | Sof foizli marja (NIM) | Чистая процентная маржа (NIM) | Net interest margin (NIM)
+ratio.loan_yield | Kreditlar daromadliligi | Доходность кредитов | Loan yield
+ratio.funding_cost | Jalb qilingan mablag' qiymati | Стоимость фондирования | Cost of funding
+ratio.spread | Foiz spredi | Процентный спред | Interest spread
+ratio.cir | Xarajat / daromad (CIR) | Расходы / доходы (CIR) | Cost-to-income (CIR)
+ratio.nonint_share | Foizsiz daromad ulushi | Доля непроцентных доходов | Non-interest income share
+ratio.staff_share | Xodimlar xarajatlari ulushi | Доля расходов на персонал | Staff cost share
+ratio.cor | Risk qiymati (CoR) | Стоимость риска (CoR) | Cost of risk (CoR)
+ratio.reserve | Zaxira darajasi | Уровень резервов | Reserve ratio
+ratio.accrued_share | Hisoblangan foizlar / kreditlar | Начисленные проценты / кредиты | Accrued interest / loans
+ratio.foreclosed_share | Undirilgan mulk ulushi | Доля взысканного имущества | Foreclosed property share
+ratio.equity_share | Kapital / aktivlar | Капитал / активы | Equity / assets
+ratio.market_funding_share | Depozitdan tashqari resurslar ulushi | Доля недепозитного фондирования | Non-deposit funding share
+ratio.liquid_share | Likvid aktivlar ulushi | Доля ликвидных активов | Liquid assets share
+ratio.ldr | Kreditlar / depozitlar (LDR) | Кредиты / депозиты (LDR) | Loan-to-deposit (LDR)
+ratio.demand_share | Talab qilib olinguncha depozitlar ulushi | Доля депозитов до востребования | Demand deposit share
+ratio.gross_margin | Yalpi marja | Валовая маржа | Gross margin
+ratio.operating_margin | Operatsion marja | Операционная маржа | Operating margin
+ratio.net_margin | Sof foyda marjasi | Чистая маржа | Net margin
+ratio.current_ratio | Joriy likvidlik | Текущая ликвидность | Current ratio
+ratio.quick_ratio | Tez likvidlik | Быстрая ликвидность | Quick ratio
+ratio.cash_ratio | Mutlaq likvidlik | Абсолютная ликвидность | Cash ratio
+ratio.debt_equity | Qarz / kapital | Долг / капитал | Debt / equity
+ratio.debt_ebit | Qarz / EBIT | Долг / EBIT | Debt / EBIT
+ratio.interest_coverage | Foizlarni qoplash | Покрытие процентов | Interest coverage
+ratio.z_score | Altman Z''-ko'rsatkichi | Z''-счет Альтмана | Altman Z''-score
+ratio.asset_turnover | Aktivlar aylanishi | Оборачиваемость активов | Asset turnover
+ratio.expense_share | Davr xarajatlari / tushum | Расходы периода / выручка | Period expenses / revenue
+ratio.receivable_days | Debitorlik aylanish davri | Срок оборота дебиторки | Receivable days
+ratio.inventory_days | Zaxiralar aylanish davri | Срок оборота запасов | Inventory days
+ratio.payable_days | Kreditorlik aylanish davri | Срок оборота кредиторки | Payable days
+ratio.cash_cycle | Pul aylanish sikli | Денежный цикл | Cash conversion cycle
+ratio.wear | Asosiy vositalar eskirishi | Износ основных средств | Fixed asset wear
+ratio.claims_ratio | Tannarx / tushum | Себестоимость / выручка | Loss ratio
+ratio.expense_ratio | Davr xarajatlari / tushum | Расходы периода / выручка | Expense ratio
+ratio.combined_ratio | Birlashgan koeffitsiyent | Комбинированный коэффициент | Combined ratio
+ratio.retention | O'zida qoldirish darajasi | Уровень удержания | Retention ratio
+ratio.investment_yield | Investitsiyalar daromadliligi | Доходность инвестиций | Investment yield
+ratio.reserve_cover | Zaxiralarning qoplanishi | Покрытие резервов | Reserve coverage
+ratio.premium_equity | Mukofotlar / kapital | Премии / капитал | Premiums / equity
+ratio.receivables_premiums | Debitorlik / mukofotlar | Дебиторка / премии | Receivables / premiums
+# Formulalar
+hint.roa | Yillik hisobdagi sof foyda / aktivlar | Чистая прибыль в годовом выражении / активы | Annualised net profit / assets
+hint.roe | Yillik hisobdagi sof foyda / o'z kapitali | Чистая прибыль в годовом выражении / капитал | Annualised net profit / equity
+hint.nim | Yillik hisobdagi sof foizli daromad / daromad keltiruvchi aktivlar | Чистый процентный доход в годовом выражении / работающие активы | Annualised net interest income / earning assets
+hint.loan_yield | Yillik hisobdagi kredit foizlari / brutto portfel | Проценты по кредитам в годовом выражении / портфель | Annualised loan interest / gross loans
+hint.funding_cost | Yillik hisobdagi foizli xarajat / depozit va qarzlar | Процентные расходы в годовом выражении / депозиты и займы | Annualised interest expense / deposits and borrowings
+hint.spread | Kreditlar daromadliligi − mablag' qiymati | Доходность кредитов − стоимость фондирования | Loan yield − cost of funding
+hint.cir | Operatsion xarajatlar / operatsion daromad | Операционные расходы / операционный доход | Operating expenses / operating income
+hint.nonint_share | Foizsiz daromad / (sof foizli + foizsiz daromad) | Непроцентные доходы / (чистые процентные + непроцентные) | Non-interest income / (NII + non-interest income)
+hint.staff_share | Xodimlar xarajatlari / operatsion xarajatlar | Расходы на персонал / операционные расходы | Staff costs / operating expenses
+hint.cor | Yillik hisobdagi zaxiraga ajratmalar / brutto portfel | Отчисления в резервы в годовом выражении / портфель | Annualised provisions / gross loans
+hint.reserve | Kredit yo'qotishlari zaxirasi / brutto portfel | Резерв по кредитам / портфель | Loan loss reserve / gross loans
+hint.accrued_share | Olinadigan hisoblangan foizlar / brutto portfel | Начисленные проценты / портфель | Accrued interest / gross loans
+hint.foreclosed_share | Boshqa xususiy mulk / aktivlar | Прочее собственное имущество / активы | Other property / assets
+hint.equity_share | O'z kapitali / jami aktivlar | Собственный капитал / активы | Equity / total assets
+hint.market_funding_share | Bank kreditlari, REPO va qarzlar / jalb qilingan mablag'lar | Кредиты банков, РЕПО и займы / привлеченные средства | Bank loans, repo and debt / total funding
+hint.liquid_share | Naqd pul va banklardagi mablag' / aktivlar | Наличность и средства в банках / активы | Cash and bank balances / assets
+hint.ldr | Brutto kredit portfeli / depozitlar | Кредитный портфель / депозиты | Gross loans / deposits
+hint.demand_share | Talab qilib olinguncha depozitlar / jami depozitlar | Депозиты до востребования / депозиты | Demand deposits / total deposits
+hint.gross_margin | Yalpi foyda / tushum | Валовая прибыль / выручка | Gross profit / revenue
+hint.operating_margin | Asosiy faoliyat foydasi / tushum | Прибыль от основной деятельности / выручка | Operating profit / revenue
+hint.net_margin | Sof foyda / tushum | Чистая прибыль / выручка | Net profit / revenue
+hint.current_ratio | Joriy aktivlar / joriy majburiyatlar | Текущие активы / текущие обязательства | Current assets / current liabilities
+hint.quick_ratio | (Pul + qisqa investitsiya + debitorlik) / joriy majburiyatlar | (Деньги + краткосрочные инвестиции + дебиторка) / текущие обязательства | (Cash + short-term investments + receivables) / current liabilities
+hint.cash_ratio | (Pul + qisqa investitsiya) / joriy majburiyatlar | (Деньги + краткосрочные инвестиции) / текущие обязательства | (Cash + short-term investments) / current liabilities
+hint.debt_equity | Kredit va qarzlar / o'z kapitali | Кредиты и займы / собственный капитал | Debt / equity
+hint.debt_ebit | Kredit va qarzlar / yillik hisobdagi EBIT | Кредиты и займы / EBIT в годовом выражении | Debt / annualised EBIT
+hint.interest_coverage | (Soliqqacha foyda + foiz) / foiz xarajatlari | (Прибыль до налога + проценты) / проценты | (Profit before tax + interest) / interest
+hint.z_score | 2,6 dan yuqori: barqaror; 1,1 dan past: moliyaviy qiyinchilik xavfi | Выше 2,6: устойчиво; ниже 1,1: риск финансовых затруднений | Above 2.6: stable; below 1.1: distress risk
+hint.asset_turnover | Yillik hisobdagi tushum / aktivlar | Выручка в годовом выражении / активы | Annualised revenue / assets
+hint.expense_share | Davr xarajatlari / tushum | Расходы периода / выручка | Period expenses / revenue
+hint.receivable_days | Debitorlik qarzi / kunlik tushum | Дебиторская задолженность / дневная выручка | Receivables / daily revenue
+hint.inventory_days | Zaxiralar / kunlik tannarx | Запасы / дневная себестоимость | Inventories / daily cost of sales
+hint.payable_days | Yetkazib beruvchilarga qarz / kunlik tannarx | Задолженность поставщикам / дневная себестоимость | Trade payables / daily cost of sales
+hint.cash_cycle | Debitorlik + zaxira − kreditorlik kunlari | Дни дебиторки + запасов − кредиторки | Receivable + inventory − payable days
+hint.wear | To'plangan eskirish / boshlang'ich qiymat | Накопленный износ / первоначальная стоимость | Accumulated depreciation / cost
+hint.claims_ratio | Sug'urta xizmatlari tannarxi / tushum | Себестоимость страховых услуг / выручка | Cost of insurance services / revenue
+hint.expense_ratio | Davr xarajatlari / tushum | Расходы периода / выручка | Period expenses / revenue
+hint.combined_ratio | (Tannarx + davr xarajatlari) / tushum; 100% dan yuqori: sug'urta faoliyati zararli | (Себестоимость + расходы периода) / выручка; выше 100%: страховая деятельность убыточна | (Cost of services + period expenses) / revenue; above 100%: underwriting loss
+hint.retention | Sof mukofotlar / yozilgan mukofotlar | Чистые премии / все премии | Net premiums / written premiums
+hint.investment_yield | Yillik hisobdagi moliyaviy daromad / investitsiyalar | Финансовые доходы в годовом выражении / инвестиции | Annualised financial income / investments
+hint.reserve_cover | (Pul + investitsiyalar) / sof zaxiralar | (Деньги + инвестиции) / чистые резервы | (Cash + investments) / net reserves
+hint.premium_equity | Yillik hisobdagi sof mukofotlar / kapital | Чистые премии в годовом выражении / капитал | Annualised net premiums / equity
+hint.receivables_premiums | Debitorlik / yillik hisobdagi mukofotlar | Дебиторка / премии в годовом выражении | Receivables / annualised premiums
+# Izohlar: good - yaxshi, watch - o'rtacha, risk - e'tibor talab
+good.roa | aktivlar yaxshi daromad keltirmoqda | активы приносят хороший доход | assets earn a solid return
+watch.roa | aktivlardan olinayotgan foyda past | отдача активов низкая | return on assets is low
+risk.roa | aktivlar zarar keltirmoqda | активы приносят убыток | assets are generating a loss
+good.roe | aksiyadorlar kapitali yaxshi daromad bermoqda | капитал акционеров приносит хороший доход | shareholders earn a solid return
+watch.roe | kapital daromadliligi past | доходность капитала низкая | return on equity is low
+risk.roe | zarar o'z kapitalini kamaytirmoqda | убыток сокращает капитал | losses are eroding equity
+good.nim | foizli biznes yaxshi marja bermoqda | процентный бизнес дает хорошую маржу | the interest business earns a good margin
+watch.nim | foizli marja o'rtacha | процентная маржа умеренная | interest margin is moderate
+risk.nim | foizli marja juda tor | процентная маржа очень узкая | interest margin is very thin
+good.spread | kreditlar jalb qilingan mablag'dan ancha qimmat joylashtirilgan | кредиты размещены заметно дороже привлеченных средств | loans are priced well above funding costs
+watch.spread | kredit foizi mablag' qiymatini kichik ustama bilan qoplaydi | ставка по кредитам покрывает фондирование с небольшой разницей | loan pricing covers funding costs by a thin margin
+risk.spread | mablag' jalb qilish kreditlardan olinadigan foizdan qimmat | привлечение дороже, чем доход по кредитам | funding costs exceed what loans earn
+good.cir | xarajatlar daromadga nisbatan nazoratda | расходы под контролем относительно доходов | costs are under control relative to income
+watch.cir | daromadning katta qismi xarajatlarga ketmoqda | значительная часть доходов уходит на расходы | a large part of income goes to costs
+risk.cir | xarajatlar daromadning asosiy qismini yutmoqda | расходы поглощают основную часть доходов | costs absorb most of the income
+good.cor | zaxiraga ajratmalar kam, kredit xatari past | отчисления в резервы невелики, кредитный риск низкий | provisions are low, credit risk is contained
+watch.cor | zaxiraga ajratmalar sezilarli | отчисления в резервы заметны | provisioning is noticeable
+risk.cor | zaxiraga ajratmalar yuqori, portfel sifatini tekshirish kerak | отчисления в резервы высокие, стоит проверить качество портфеля | provisioning is heavy, portfolio quality needs a closer look
+good.accrued_share | hisoblangan foizlar o'z vaqtida undirilmoqda | начисленные проценты собираются вовремя | accrued interest is being collected on time
+watch.accrued_share | hisoblangan, lekin olinmagan foizlar ko'p | накоплено много неполученных процентов | a lot of accrued interest is uncollected
+risk.accrued_share | hisoblangan foizlar juda ko'p, daromadning bir qismi qog'ozda qolmoqda | начисленных процентов очень много, часть дохода остается на бумаге | accrued interest is very high, so part of the income exists only on paper
+good.foreclosed_share | undirilgan mulk deyarli yo'q | взысканного имущества почти нет | almost no foreclosed property
+watch.foreclosed_share | balansda undirilgan mulk to'planmoqda | на балансе накапливается взысканное имущество | foreclosed property is building up
+risk.foreclosed_share | undirilgan mulk ko'p, mablag' daromad keltirmaydigan aktivda turibdi | взысканного имущества много, средства заморожены в неработающих активах | foreclosed property is high, so funds are locked in non-earning assets
+good.equity_share | yo'qotishlarni qoplash uchun kapital zaxirasi yetarli | запаса капитала достаточно для покрытия потерь | the capital cushion is sufficient
+watch.equity_share | kapital zaxirasi o'rtacha | запас капитала средний | the capital cushion is moderate
+risk.equity_share | kapital zaxirasi kam, tashqi mablag'larga bog'liqlik yuqori | запас капитала мал, высока зависимость от внешних средств | the capital cushion is thin, reliance on external funds is high
+good.liquid_share | to'lovlar uchun likvid mablag' yetarli | ликвидных средств для платежей достаточно | liquidity is sufficient for payments
+watch.liquid_share | likvid mablag'lar zaxirasi cheklangan | запас ликвидности ограничен | the liquidity buffer is limited
+risk.liquid_share | likvid mablag'lar kam | ликвидных средств мало | liquidity is low
+good.operating_margin | asosiy faoliyat barqaror foyda bermoqda | основная деятельность стабильно прибыльна | core operations are solidly profitable
+watch.operating_margin | asosiy faoliyat foydasi tushumga nisbatan kichik | прибыль основной деятельности мала относительно выручки | core profit is small relative to revenue
+risk.operating_margin | asosiy faoliyat zarar keltirmoqda | основная деятельность убыточна | core operations are loss-making
+good.net_margin | tushumdan qoladigan sof foyda yaxshi | доля чистой прибыли в выручке хорошая | a healthy share of revenue becomes net profit
+watch.net_margin | tushumdan qoladigan sof foyda kichik | доля чистой прибыли в выручке мала | little of the revenue becomes net profit
+risk.net_margin | faoliyat zarar bilan yakunlangan | деятельность завершилась убытком | the period ended with a loss
+good.current_ratio | joriy aktivlar qisqa muddatli majburiyatlarni ishonchli qoplaydi | текущие активы надежно покрывают краткосрочные обязательства | current assets comfortably cover short-term liabilities
+watch.current_ratio | joriy aktivlar majburiyatlarni qoplaydi, ammo zaxira kam | текущие активы покрывают обязательства, но запас мал | current assets cover liabilities with little headroom
+risk.current_ratio | joriy aktivlar qisqa muddatli majburiyatlarni to'liq qoplamaydi | текущих активов не хватает на краткосрочные обязательства | current assets do not fully cover short-term liabilities
+good.quick_ratio | majburiyatlarni zaxiralarni sotmasdan ham yopish mumkin | обязательства можно погасить без продажи запасов | liabilities can be met without selling inventories
+watch.quick_ratio | majburiyatlarni yopish qisman tovar zaxiralarini sotishga bog'liq | погашение частично зависит от продажи запасов | repayment partly depends on selling inventories
+risk.quick_ratio | tez pulga aylanadigan aktivlar yetarli emas | быстроликвидных активов недостаточно | quickly convertible assets are insufficient
+good.cash_ratio | qo'ldagi pul qisqa muddatli to'lovlar uchun yetarli | денег достаточно для краткосрочных платежей | cash is sufficient for near-term payments
+watch.cash_ratio | qo'ldagi pul zaxirasi cheklangan | запас денег ограничен | the cash buffer is limited
+risk.cash_ratio | darhol to'lash uchun pul mablag'lari kam | денег для немедленных платежей мало | cash for immediate payments is low
+good.debt_equity | qarz yuki kapitalga nisbatan me'yorida | долговая нагрузка умеренная относительно капитала | debt is moderate relative to equity
+watch.debt_equity | qarz yuki sezilarli | долговая нагрузка заметная | debt load is noticeable
+risk.debt_equity | qarz yuki kapitalga nisbatan yuqori | долговая нагрузка высокая относительно капитала | debt is high relative to equity
+good.debt_ebit | qarzni bir necha yillik foyda bilan yopish mumkin | долг можно погасить прибылью за несколько лет | debt can be repaid from a few years of earnings
+watch.debt_ebit | qarzni qaytarishga ko'p yil kerak bo'ladi | на погашение долга потребуется много лет | repaying the debt would take many years
+risk.debt_ebit | qarz foydaga nisbatan juda katta | долг очень велик относительно прибыли | debt is very large relative to earnings
+good.interest_coverage | foyda foiz to'lovlarini bemalol qoplaydi | прибыль свободно покрывает проценты | earnings comfortably cover interest
+watch.interest_coverage | foyda foiz to'lovlarini kichik zaxira bilan qoplaydi | прибыль покрывает проценты с небольшим запасом | earnings cover interest with little headroom
+risk.interest_coverage | foyda foiz to'lovlarini ishonchli qoplamaydi | прибыль не покрывает проценты надежно | earnings do not reliably cover interest
+good.z_score | bankrotlik xavfi past | риск банкротства низкий | bankruptcy risk is low
+watch.z_score | noaniq hudud, holatni kuzatib borish kerak | зона неопределенности, требуется наблюдение | grey zone, worth monitoring
+risk.z_score | moliyaviy qiyinchilik xavfi yuqori | высокий риск финансовых затруднений | risk of financial distress is high
+good.wear | asosiy vositalar nisbatan yangi | основные средства относительно новые | fixed assets are relatively new
+watch.wear | asosiy vositalarning katta qismi eskirgan | значительная часть основных средств изношена | a large part of fixed assets is worn
+risk.wear | asosiy vositalar juda eskirgan, yangilash talab etiladi | основные средства сильно изношены, требуется обновление | fixed assets are heavily worn and need renewal
+good.claims_ratio | xizmatlar tannarxi tushumga nisbatan past | себестоимость услуг низкая относительно выручки | cost of services is low relative to revenue
+watch.claims_ratio | tannarx tushumning katta qismini oladi | себестоимость занимает большую часть выручки | cost of services takes a large part of revenue
+risk.claims_ratio | tannarx tushumning asosiy qismini yutmoqda | себестоимость поглощает основную часть выручки | cost of services absorbs most of the revenue
+good.expense_ratio | davr xarajatlari nazoratda | расходы периода под контролем | period expenses are under control
+watch.expense_ratio | davr xarajatlari sezilarli | расходы периода заметны | period expenses are noticeable
+risk.expense_ratio | davr xarajatlari tushumga nisbatan juda yuqori | расходы периода очень высоки относительно выручки | period expenses are very high relative to revenue
+good.combined_ratio | sug'urta faoliyatining o'zi foyda keltirmoqda | сама страховая деятельность прибыльна | underwriting itself is profitable
+watch.combined_ratio | sug'urta faoliyati deyarli nolga ishlamoqda | страховая деятельность почти в нуле | underwriting is close to break-even
+risk.combined_ratio | xarajatlar sug'urta tushumidan ko'p | расходы превышают страховую выручку | expenses exceed insurance revenue
+good.reserve_cover | sug'urta zaxiralari pul va investitsiyalar bilan to'liq qoplangan | резервы полностью покрыты деньгами и инвестициями | reserves are fully covered by cash and investments
+watch.reserve_cover | zaxiralar deyarli to'liq qoplangan | резервы покрыты почти полностью | reserves are almost fully covered
+risk.reserve_cover | zaxiralar pul va investitsiyalar bilan to'liq qoplanmagan | резервы не полностью покрыты деньгами и инвестициями | reserves are not fully covered by cash and investments
+good.premium_equity | kapital olingan sug'urta xatariga yetarli | капитала достаточно для принятого риска | capital is adequate for the risk taken
+watch.premium_equity | sug'urta xatari kapitalga nisbatan sezilarli | страховой риск заметен относительно капитала | insurance risk is noticeable relative to capital
+risk.premium_equity | olingan xatar kapitalga nisbatan katta | принятый риск велик относительно капитала | risk taken is large relative to capital

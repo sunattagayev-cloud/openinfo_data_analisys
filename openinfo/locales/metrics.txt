@@ -1,0 +1,179 @@
+# kalit | o'zbekcha | русский | English
+# Balans: bank va mikromoliya
+metric.cash | Pul mablag'lari | Денежные средства | Cash
+metric.central_bank | Markaziy bankdagi mablag'lar | Средства в Центральном банке | Balances with the central bank
+metric.other_banks | Boshqa banklardagi mablag'lar | Средства в других банках | Due from other banks
+metric.trading | Oldi-sotdi hisobvaraqlari, sof | Счета купли-продажи, нетто | Trading accounts, net
+metric.investments | Investitsiyalar, sof | Инвестиции, нетто | Investments, net
+metric.repo_assets | REPO bo'yicha qimmatli qog'ozlar | Ценные бумаги по РЕПО | Reverse repo
+metric.gross_loans | Kreditlar, brutto | Кредиты, брутто | Loans, gross
+metric.gross_leasing | Lizing, brutto | Лизинг, брутто | Leasing, gross
+metric.net_leasing | Lizing, sof | Лизинг, нетто | Leasing, net
+metric.loan_reserve | Kredit yo'qotishlari zaxirasi | Резерв по кредитам | Loan loss reserve
+metric.net_loans | Kreditlar va lizing, sof | Кредиты и лизинг, нетто | Loans and leasing, net
+metric.factoring | Faktoring | Факторинг | Factoring
+metric.fixed_assets | Asosiy vositalar, sof | Основные средства, нетто | Fixed assets, net
+metric.intangibles | Nomoddiy aktivlar | Нематериальные активы | Intangible assets
+metric.interest_receivable | Olinadigan hisoblangan foizlar | Начисленные проценты к получению | Accrued interest receivable
+metric.other_property | Boshqa xususiy mulk, sof | Прочее собственное имущество, нетто | Other property, net
+metric.other_assets | Boshqa aktivlar | Прочие активы | Other assets
+metric.total_assets | Jami aktivlar | Активы | Total assets
+metric.demand_deposits | Talab qilib olinguncha depozitlar | Депозиты до востребования | Demand deposits
+metric.savings_deposits | Jamg'arma depozitlari | Сберегательные депозиты | Savings deposits
+metric.term_deposits | Muddatli depozitlar | Срочные депозиты | Term deposits
+metric.due_central_bank | Markaziy bankka qarz | Задолженность перед ЦБ | Due to the central bank
+metric.due_banks | Boshqa banklarga qarz | Задолженность перед банками | Due to other banks
+metric.repo_liabilities | REPO majburiyatlari | Обязательства по РЕПО | Repo liabilities
+metric.borrowings | Olingan kreditlar va qarzlar | Полученные кредиты и займы | Borrowings
+metric.subordinated | Subordinar qarzlar | Субординированный долг | Subordinated debt
+metric.bonds | Chiqarilgan obligatsiyalar | Выпущенные облигации | Bonds issued
+metric.interest_payable | To'lanadigan foizlar | Начисленные проценты к уплате | Accrued interest payable
+metric.other_liabilities | Boshqa majburiyatlar | Прочие обязательства | Other liabilities
+metric.total_liabilities | Jami majburiyatlar | Обязательства | Total liabilities
+metric.charter_capital | Ustav kapitali | Уставный капитал | Charter capital
+metric.reserve_capital | Zaxira kapitali | Резервный капитал | Reserve capital
+metric.retained_earnings | Taqsimlanmagan foyda | Нераспределенная прибыль | Retained earnings
+metric.equity | O'z kapitali | Собственный капитал | Equity
+# Natija: bank va mikromoliya
+metric.interest_income | Foizli daromadlar | Процентные доходы | Interest income
+metric.loan_interest | Kreditlardan foizli daromad | Процентный доход по кредитам | Loan interest income
+metric.interest_expense | Foizli xarajatlar | Процентные расходы | Interest expense
+metric.nii | Sof foizli daromad | Чистый процентный доход | Net interest income
+metric.nii_after | Zaxiradan keyingi sof foizli daromad | Чистый процентный доход после резервов | Net interest income after provisions
+metric.nonint_income | Foizsiz daromadlar | Непроцентные доходы | Non-interest income
+metric.fee_income | Komissiya daromadlari | Комиссионные доходы | Fee income
+metric.fx_income | Valyuta operatsiyalaridan daromad | Доход от валютных операций | FX income
+metric.nonint_expense | Foizsiz xarajatlar | Непроцентные расходы | Non-interest expense
+metric.opex | Operatsion xarajatlar | Операционные расходы | Operating expenses
+metric.staff_cost | Xodimlar xarajatlari | Расходы на персонал | Staff costs
+metric.other_provisions | Kreditga bog'liq bo'lmagan yo'qotishlar | Прочие (некредитные) резервы | Non-loan provisions
+metric.pbt | Soliqqacha foyda | Прибыль до налога | Profit before tax
+metric.tax | Foyda solig'i | Налог на прибыль | Income tax
+metric.net_profit | Sof foyda | Чистая прибыль | Net profit
+# Aksiyadorlik jamiyati
+metric.fixed_assets_cost | Asosiy vositalar, boshlang'ich qiymati | Основные средства, первоначальная стоимость | Fixed assets at cost
+metric.depreciation | Asosiy vositalar eskirishi | Накопленный износ | Accumulated depreciation
+metric.long_investments | Uzoq muddatli investitsiyalar | Долгосрочные инвестиции | Long-term investments
+metric.capex | Kapital qo'yilmalar | Капитальные вложения | Construction in progress
+metric.noncurrent_assets | Uzoq muddatli aktivlar | Долгосрочные активы | Non-current assets
+metric.inventories | Tovar-moddiy zaxiralar | Товарно-материальные запасы | Inventories
+metric.receivables | Debitorlik qarzi | Дебиторская задолженность | Receivables
+metric.overdue_receivables | Muddati o'tgan debitorlik | Просроченная дебиторская задолженность | Overdue receivables
+metric.trade_receivables | Xaridorlar qarzi | Задолженность покупателей | Trade receivables
+metric.short_investments | Qisqa muddatli investitsiyalar | Краткосрочные инвестиции | Short-term investments
+metric.current_assets | Joriy aktivlar | Текущие активы | Current assets
+metric.long_liabilities | Uzoq muddatli majburiyatlar | Долгосрочные обязательства | Non-current liabilities
+metric.long_bank_loans | Uzoq muddatli bank kreditlari | Долгосрочные кредиты банков | Long-term bank loans
+metric.long_loans | Uzoq muddatli qarzlar | Долгосрочные займы | Long-term borrowings
+metric.current_liabilities | Joriy majburiyatlar | Текущие обязательства | Current liabilities
+metric.overdue_payables | Muddati o'tgan kreditorlik | Просроченная кредиторская задолженность | Overdue payables
+metric.trade_payables | Yetkazib beruvchilarga qarz | Задолженность поставщикам | Trade payables
+metric.short_bank_loans | Qisqa muddatli bank kreditlari | Краткосрочные кредиты банков | Short-term bank loans
+metric.short_loans | Qisqa muddatli qarzlar | Краткосрочные займы | Short-term borrowings
+metric.current_debt_part | Uzoq muddatli qarzning joriy qismi | Текущая часть долгосрочного долга | Current portion of long-term debt
+metric.revenue | Sof tushum | Чистая выручка | Revenue
+metric.cogs | Tannarx | Себестоимость | Cost of sales
+metric.gross_profit | Yalpi foyda | Валовая прибыль | Gross profit
+metric.period_expenses | Davr xarajatlari | Расходы периода | Period expenses
+metric.selling_expenses | Sotish xarajatlari | Расходы по реализации | Selling expenses
+metric.admin_expenses | Ma'muriy xarajatlar | Административные расходы | Administrative expenses
+metric.other_opex | Boshqa operatsion xarajatlar | Прочие операционные расходы | Other operating expenses
+metric.other_income | Asosiy faoliyatning boshqa daromadlari | Прочие доходы от основной деятельности | Other operating income
+metric.operating_profit | Asosiy faoliyat foydasi | Прибыль от основной деятельности | Operating profit
+metric.financial_income | Moliyaviy daromadlar | Финансовые доходы | Financial income
+metric.fx_gain | Kurs farqidan daromad | Доход от курсовых разниц | FX gains
+metric.financial_expense | Moliyaviy xarajatlar | Финансовые расходы | Financial expense
+metric.interest_cost | Foiz xarajatlari | Расходы на проценты | Interest cost
+metric.fx_loss | Kurs farqidan zarar | Убыток от курсовых разниц | FX losses
+metric.extraordinary | Favqulodda natija | Чрезвычайный результат | Extraordinary items
+metric.other_tax | Foydadan boshqa soliqlar | Прочие налоги с прибыли | Other profit taxes
+# Sug'urta
+metric.gross_reserves | Sug'urta zaxiralari, jami | Страховые резервы, всего | Insurance reserves, gross
+metric.reinsurers_share | Qayta sug'urtalovchilar ulushi | Доля перестраховщиков | Reinsurers' share
+metric.net_reserves | Sug'urta zaxiralari, sof | Страховые резервы, нетто | Insurance reserves, net
+metric.direct_premiums | To'g'ridan-to'g'ri sug'urta mukofotlari | Премии по прямому страхованию | Direct premiums
+metric.accepted_premiums | Qayta sug'urtaga qabul qilingan mukofotlar | Премии, принятые в перестрахование | Inward reinsurance premiums
+metric.ceded_premiums | Qayta sug'urtaga berilgan mukofotlar | Премии, переданные в перестрахование | Premiums ceded
+# Hosilaviy
+metric.deposits | Depozitlar | Депозиты | Deposits
+metric.liquid_assets | Likvid aktivlar | Ликвидные активы | Liquid assets
+metric.loans_gross_total | Kredit portfeli | Кредитный портфель | Loan portfolio
+metric.provision_cost | Zaxiraga ajratmalar | Отчисления в резервы | Provisions
+metric.operating_income | Operatsion daromad | Операционный доход | Operating income
+metric.ppop | Zaxira va soliqqacha foyda | Прибыль до резервов и налога | Pre-provision profit
+metric.debt | Kredit va qarzlar | Кредиты и займы | Debt
+metric.net_debt | Sof qarz | Чистый долг | Net debt
+metric.working_capital | Aylanma kapital | Оборотный капитал | Working capital
+metric.effective_cogs | Tannarx | Себестоимость | Cost of sales
+metric.all_taxes | Soliq | Налог | Tax
+metric.written_premiums | Yozilgan sug'urta mukofotlari | Страховые премии | Written premiums
+metric.net_premiums | Sof mukofotlar | Чистые премии | Net premiums
+# Tarkib guruhlari
+part.other | Boshqa | Прочее | Other
+part.loans | Kreditlar va lizing | Кредиты и лизинг | Loans and leasing
+part.liquid | Likvid aktivlar | Ликвидные активы | Liquid assets
+part.securities | Investitsiya va qimmatli qog'ozlar | Инвестиции и ценные бумаги | Investments and securities
+part.fixed | Asosiy vositalar | Основные средства | Fixed assets
+part.deposits | Depozitlar | Депозиты | Deposits
+part.borrowings | Olingan kredit va qarzlar | Привлеченные кредиты и займы | Borrowed funds
+part.equity | O'z kapitali | Собственный капитал | Equity
+part.loan_interest | Kredit foizlari | Проценты по кредитам | Loan interest
+part.interest_income | Foizli daromadlar | Процентные доходы | Interest income
+part.other_interest | Boshqa foizli daromad | Прочие процентные доходы | Other interest income
+part.fees | Komissiyalar | Комиссии | Fees
+part.fx | Valyuta operatsiyalari | Валютные операции | FX operations
+part.other_income | Boshqa daromadlar | Прочие доходы | Other income
+part.interest | Foiz xarajatlari | Процентные расходы | Interest expense
+part.provisions | Zaxiraga ajratmalar | Отчисления в резервы | Provisions
+part.nonint | Foizsiz xarajatlar | Непроцентные расходы | Non-interest expense
+part.opex | Operatsion xarajatlar | Операционные расходы | Operating expenses
+part.tax | Soliq | Налог | Tax
+part.capex | Kapital qo'yilmalar | Капитальные вложения | Construction in progress
+part.investments | Investitsiyalar | Инвестиции | Investments
+part.inventories | Tovar-moddiy zaxiralar | Запасы | Inventories
+part.receivables | Debitorlik qarzi | Дебиторская задолженность | Receivables
+part.cash | Pul mablag'lari | Денежные средства | Cash
+part.long_liabilities | Uzoq muddatli majburiyatlar | Долгосрочные обязательства | Non-current liabilities
+part.current_liabilities | Joriy majburiyatlar | Текущие обязательства | Current liabilities
+part.revenue | Asosiy tushum | Основная выручка | Core revenue
+part.financial_income | Moliyaviy daromadlar | Финансовые доходы | Financial income
+part.cogs | Tannarx | Себестоимость | Cost of sales
+part.selling | Sotish xarajatlari | Расходы по реализации | Selling expenses
+part.admin | Ma'muriy xarajatlar | Административные расходы | Administrative expenses
+part.other_opex | Boshqa operatsion xarajatlar | Прочие операционные расходы | Other operating expenses
+part.financial_expense | Moliyaviy xarajatlar | Финансовые расходы | Financial expense
+part.reserves | Sug'urta zaxiralari, sof | Страховые резервы, нетто | Insurance reserves, net
+part.liabilities | Majburiyatlar | Обязательства | Liabilities
+part.claims | Sug'urta xizmatlari tannarxi | Себестоимость страховых услуг | Cost of insurance services
+part.other_period | Boshqa davr xarajatlari | Прочие расходы периода | Other period expenses
+# Tarmoqlar (OKONX ikki xonali kodi)
+branch.11 | Energetika va yoqilg'i | Энергетика и топливо | Energy and fuel
+branch.12 | Metallurgiya | Металлургия | Metallurgy
+branch.13 | Kimyo sanoati | Химическая промышленность | Chemicals
+branch.14 | Mashinasozlik | Машиностроение | Machinery
+branch.15 | Yog'och va qog'oz sanoati | Деревообработка и бумага | Wood and paper
+branch.16 | Qurilish materiallari | Стройматериалы | Building materials
+branch.17 | Yengil sanoat | Легкая промышленность | Light industry
+branch.18 | Oziq-ovqat sanoati | Пищевая промышленность | Food industry
+branch.19 | Boshqa sanoat | Прочая промышленность | Other industry
+branch.21 | Qishloq xo'jaligi | Сельское хозяйство | Agriculture
+branch.22 | Qishloq xo'jaligi xizmatlari | Услуги сельскому хозяйству | Agricultural services
+branch.51 | Transport | Транспорт | Transport
+branch.52 | Aloqa | Связь | Communications
+branch.61 | Qurilish | Строительство | Construction
+branch.63 | Qurilish | Строительство | Construction
+branch.66 | Loyihalash va qidiruv | Проектирование и изыскания | Design and survey
+branch.71 | Savdo va umumiy ovqatlanish | Торговля и общепит | Trade and catering
+branch.72 | Savdo | Торговля | Trade
+branch.80 | Ta'minot va sotish | Снабжение и сбыт | Supply and distribution
+branch.81 | Tayyorlov | Заготовки | Procurement
+branch.82 | Axborot-hisoblash xizmati | Информационные услуги | Information services
+branch.83 | Ko'chmas mulk operatsiyalari | Операции с недвижимостью | Real estate
+branch.84 | Tijorat faoliyati | Коммерческая деятельность | Commercial services
+branch.85 | Geologiya | Геология | Geology
+branch.90 | Kommunal xo'jalik | Коммунальное хозяйство | Utilities
+branch.91 | Sog'liqni saqlash | Здравоохранение | Healthcare
+branch.92 | Ta'lim | Образование | Education
+branch.95 | Fan | Наука | Science
+branch.96 | Moliya | Финансы | Finance
+branch.97 | Boshqaruv | Управление | Management

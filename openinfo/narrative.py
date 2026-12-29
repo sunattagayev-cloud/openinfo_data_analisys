@@ -1,239 +1,254 @@
-"""Tahlil natijasidan o'zbekcha xulosa matnlarini tuzish (qoidalar asosida, AI ishlatilmaydi)."""
+"""Raqamlardan matnli tahlil: asosiy xulosa va bo'limlar bo'yicha qisqa fikrlar."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from math import log
 
-from .analysis import RATIOS, Change, change, label, layout, metric, profit_bridge, structure
-from .formatting import money, number, ratio_value, signed
+from .analysis import RATIOS, Change, change, dupont, layout, metric, part_name, profit_bridge, ratio_of, structure, structure_total
+from .i18n import Translator, signed
+from .market import Position, quarterly
 from .parser import Statement
-from .service import Series
+from .periods import Period
+from .service import Notice, Series
 
 
 @dataclass
 class Narrative:
     headline: str
-    profit: list[str] = field(default_factory=list)
-    balance: list[str] = field(default_factory=list)
-    ratios: list[str] = field(default_factory=list)
-    strengths: list[str] = field(default_factory=list)
-    concerns: list[str] = field(default_factory=list)
+    summary: list[str]  # har bo'limdan eng muhim fikrlar
+    results: list[str]
+    balance: list[str]
+    market: list[str]
+    ratios: list[str]
+    warnings: list[str]  # hisobot topilmagan, balans chala va hokazo
+    mismatches: list[str]  # tuzatib bo'lmagan ichki nomuvofiqliklar
+    corrections: dict[Period, list[str]] = field(default_factory=dict)  # avtomatik tuzatilgan xatolar
 
 
-# Har koeffitsiyent uchun: (yaxshi, o'rtacha, e'tibor talab).
-_INSIGHTS: dict[str, tuple[str, str, str]] = {
-    "roa": ("aktivlar yaxshi daromad keltirmoqda", "aktivlardan olinayotgan foyda past",
-            "aktivlar foyda emas, zarar keltirmoqda"),
-    "roe": ("aksiyadorlar kapitali yaxshi daromad bermoqda", "kapital daromadligi past",
-            "zarar o'z kapitalini kamaytirmoqda"),
-    "cir": ("operatsion xarajatlar daromadga nisbatan nazoratda", "daromadning katta qismi operatsion xarajatlarga ketmoqda",
-            "operatsion xarajatlar daromadning asosiy qismini yutmoqda"),
-    "cor": ("zaxiraga ajratmalar kam, kredit xatari past", "zaxiraga ajratmalar sezilarli",
-            "zaxiraga ajratmalar yuqori, kredit portfeli sifatini tekshirish kerak"),
-    "equity_share": ("yo'qotishlarni qoplash uchun kapital zaxirasi yetarli", "kapital zaxirasi o'rtacha",
-                     "kapital zaxirasi kam, tashqi mablag'larga bog'liqlik yuqori"),
-    "liquid_share": ("to'lovlar uchun likvid mablag' yetarli", "likvid mablag'lar zaxirasi cheklangan",
-                     "likvid mablag'lar ulushi past"),
-    "operating_margin": ("asosiy faoliyat barqaror foyda bermoqda", "asosiy faoliyat foydasi tushumga nisbatan kichik",
-                         "asosiy faoliyat zarar keltirmoqda"),
-    "net_margin": ("har so'm tushumdan qoladigan foyda yaxshi", "tushumdan qoladigan sof foyda kichik",
-                   "faoliyat zarar bilan yakunlangan"),
-    "current_ratio": ("joriy aktivlar qisqa muddatli majburiyatlarni ishonchli qoplaydi",
-                      "joriy aktivlar majburiyatlarni qoplaydi, ammo zaxira kam",
-                      "joriy aktivlar qisqa muddatli majburiyatlarni to'liq qoplamaydi"),
-    "quick_ratio": ("majburiyatlarni zaxiralarni sotmasdan ham yopish mumkin",
-                    "majburiyatlarni yopish qisman tovar zaxiralarini sotishga bog'liq",
-                    "tez pulga aylanadigan aktivlar yetarli emas"),
-    "cash_ratio": ("qo'ldagi pul qisqa muddatli to'lovlar uchun yetarli", "qo'ldagi pul zaxirasi cheklangan",
-                   "darhol to'lash uchun pul mablag'lari kam"),
-    "debt_equity": ("kredit yuki o'z kapitaliga nisbatan me'yorida", "kredit yuki sezilarli",
-                    "kredit yuki o'z kapitaliga nisbatan yuqori"),
-    "interest_coverage": ("foyda foiz to'lovlarini bemalol qoplaydi", "foyda foiz to'lovlarini kichik zaxira bilan qoplaydi",
-                          "foyda foiz to'lovlarini ishonchli qoplamaydi"),
-    "claims_ratio": ("sug'urta xizmatlari tannarxi tushumga nisbatan past", "tannarx tushumning katta qismini oladi",
-                     "tannarx tushumning asosiy qismini yutmoqda"),
-    "expense_ratio": ("davr xarajatlari nazoratda", "davr xarajatlari tushumga nisbatan sezilarli",
-                      "davr xarajatlari tushumga nisbatan juda yuqori"),
-    "reserve_cover": ("sug'urta zaxiralari pul va investitsiyalar bilan to'liq qoplangan",
-                      "zaxiralar deyarli to'liq qoplangan", "zaxiralar pul va investitsiyalar bilan to'liq qoplanmagan"),
-}
+def build_narrative(series: Series, position: Position | None, t: Translator) -> Narrative:
+    market = _market(series, position, t) if position else []
+    results, balance = _results(series, t), _balance(series, t)
+    summary = [results[:1], _drivers(series, t), balance[:1], market[:1], _roe(series, t)]
+    return Narrative(_headline(series, t), [text for part in summary for text in part], results, balance, market,
+                     _ratios(series, t), [notice_text(n, t) for n in series.notices], _mismatches(series, t),
+                     {s.period: texts for s in reversed(series.statements) if (texts := _corrections(s, t))})
 
 
-def foiz(value: float, digits: int = 1) -> str:
-    return f"{number(abs(value) * 100, digits)} foiz"
+def lower_first(text: str) -> str:
+    return text if len(text) > 1 and text[1].isupper() else text[:1].lower() + text[1:]
 
 
-def movement(name: str, ch: Change) -> str | None:
-    """Bitta ko'rsatkich o'zgarishini gap qilib yozish."""
+# --- O'zgarish haqida gap --------------------------------------------------------------
+
+def sentence(t: Translator, key: str, ch: Change) -> str | None:
     if ch.current is None:
         return None
-    now = money(ch.current)
+    name, now, before = t.metric(key), t.money(ch.current), t.money(ch.previous)
     if ch.previous is None:
-        return f"{name} {now}ni tashkil etdi."
-    before = money(ch.previous)
-    pct = ch.pct
-    if pct is None:
-        return f"{name} {now}ni tashkil etdi, bir yil avval bu ko'rsatkich {before} edi."
-    if abs(pct) < 0.01:
-        return f"{name} deyarli o'zgarmadi va {now}ni tashkil etdi."
-    if pct >= 1:
-        return f"{name} {number(ch.current / ch.previous)} barobar oshib, {now}ga yetdi (bir yil avval {before})."
-    if pct > 0:
-        return f"{name} {foiz(pct)}ga oshib, {now}ga yetdi (bir yil avval {before})."
-    return f"{name} {foiz(pct)}ga kamayib, {now}ni tashkil etdi (bir yil avval {before})."
+        return t("say.value", name=name, now=now)
+    if ch.pct is None:
+        return t("say.value_before", name=name, now=now, before=before)
+    if abs(ch.pct) < 0.005:
+        return t("say.flat", name=name, now=now)
+    if ch.pct >= 1:
+        return t("say.times", name=name, times=t.number(ch.current / ch.previous), now=now, before=before)
+    return t("say.up" if ch.pct > 0 else "say.down", name=name, pct=t.number(abs(ch.pct) * 100), now=now, before=before)
 
 
-def profit_sentence(ch: Change) -> str:
+def profit_sentence(t: Translator, ch: Change) -> str:
     if ch.current is None:
-        return "Hisobotda sof foyda ko'rsatilmagan."
-    now, now_abs = money(ch.current), money(abs(ch.current))
-    if ch.previous is None:
-        return f"Sof foyda {now}ni tashkil etdi." if ch.current >= 0 else f"Davr {now_abs} zarar bilan yakunlandi."
-    before_abs = money(abs(ch.previous))
-    if ch.current < 0 <= ch.previous:
-        return f"Bir yil avvalgi {before_abs} foyda o'rniga {now_abs} zarar ko'rildi."
-    if ch.current >= 0 > ch.previous:
-        return f"Bir yil avvalgi {before_abs} zarardan so'ng {now} sof foyda olindi."
-    if ch.current < 0:
-        verb = "qisqardi" if ch.current > ch.previous else "ortdi"
-        return f"Zarar {before_abs}dan {now_abs}ga {verb}."
-    return movement("Sof foyda", ch) or ""
+        return t("say.no_profit")
+    now, before = ch.current, ch.previous
+    if now >= 0 and (before is None or before >= 0):
+        return sentence(t, "net_profit", ch)
+    values = {"now": t.money(abs(now)), "before": t.money(abs(before or 0))}
+    if now >= 0:
+        return t("say.loss_to_profit", **values)
+    if before is None or before == 0:
+        return t("say.loss", **values)
+    if before > 0:
+        return t("say.profit_to_loss", **values)
+    return t("say.loss_smaller" if now > before else "say.loss_bigger", **values)
 
 
-def build_narrative(series: Series) -> Narrative:
-    current, previous = series.current, series.previous
-    result = Narrative(headline=_headline(current, previous))
-    result.profit = _profit(series)
-    result.balance = _balance(current, previous)
-    result.ratios = _ratios(current, previous)
-    _verdicts(result, current, previous)
-    return result
+def _headline(series: Series, t: Translator) -> str:
+    text = profit_sentence(t, change(series.current, series.previous, "net_profit"))
+    return t("say.headline", period=t.period(series.current.period), text=lower_first(text), full=text)
 
 
-def _headline(current: Statement, previous: Statement | None) -> str:
-    return f"{current.period.label}: {_lower_first(profit_sentence(change(current, previous, 'net_profit')))}"
+def _changes(series: Series, t: Translator, keys: tuple[str, ...]) -> list[str]:
+    texts = (sentence(t, key, change(series.current, series.previous, key)) for key in keys if metric(series.current, key))
+    return [text for text in texts if text]
 
 
-def _profit(series: Series) -> list[str]:
-    current, previous = series.current, series.previous
-    keys = {"credit": ("nii", "nonint_income", "opex"), "industrial": ("revenue", "gross_profit", "operating_profit"),
-            "insurance": ("written_premiums", "revenue", "period_expenses")}[current.form.family]
-    texts = [movement(label(current, k), change(current, previous, k)) for k in keys]
+# --- Natija -------------------------------------------------------------------------------
 
-    steps = profit_bridge(current, previous) if previous else None
-    if steps:
-        best, worst = max(steps, key=lambda s: s[1]), min(steps, key=lambda s: s[1])
-        parts = []
-        if best[1] > 0:
-            parts.append(f"eng ko'p oshirgan omil: {_lower_first(best[0])} ({signed(money(best[1]))})")
-        if worst[1] < 0:
-            parts.append(f"eng ko'p kamaytirgan omil: {_lower_first(worst[0])} ({money(worst[1])})")
-        if parts:
-            texts.append(f"Sof foydani {'; '.join(parts)}.")
-
-    if len(series.statements) >= 3:
-        first = series.statements[0]
-        main = layout(current).kpis[0] if current.form.family != "credit" else "total_assets"
-        start, end = metric(first, main), metric(current, main)
-        years = current.period.year - first.period.year
-        if start and start > 0 and end and end > 0:
-            growth = (end / start) ** (1 / years) - 1
-            verb = "o'sdi" if growth >= 0 else "kamaydi"
-            texts.append(f"{first.period.year}–{current.period.year}-yillarda {_lower_first(label(current, main))} "
-                         f"yiliga o'rtacha {foiz(growth)}ga {verb}.")
-    return [t for t in texts if t]
-
-
-def _balance(current: Statement, previous: Statement | None) -> list[str]:
-    texts = [movement("Jami aktivlar", change(current, previous, "total_assets")),
-             movement("O'z kapitali", change(current, previous, "equity"))]
-    total = current.get("total_assets")
-    for side, intro in (("assets", "Aktivlarning"), ("funding", "Mablag' manbalarining")):
-        parts = sorted(structure(current, side), key=lambda p: p[1], reverse=True)
-        if not parts or not total:
-            continue
-        name, value = parts[0]
-        text = f"{intro} eng katta qismi, {foiz(value / total)}i, {_lower_first(name)} hissasiga to'g'ri keladi"
-        before = dict(structure(previous, side)).get(name) if previous else None
-        if before is not None and previous.get("total_assets"):
-            shift = value / total - before / previous.get("total_assets")
-            if abs(shift) >= 0.01:
-                text += f" (bir yil avval {foiz(before / previous.get('total_assets'))})"
-        texts.append(text + ".")
-    if current.form.family == "credit":
-        for key in ("net_loans", "deposits"):
-            if metric(current, key):
-                texts.append(movement(label(current, key), change(current, previous, key)))
-    elif current.form.family == "industrial":
-        texts.append(movement("Kredit va qarzlar", change(current, previous, "debt")) if metric(current, "debt") else None)
-    return [t for t in texts if t]
-
-
-def _ratios(current: Statement, previous: Statement | None) -> list[str]:
-    """Eng muhim 3-4 koeffitsiyent bo'yicha izoh."""
-    keys = {"credit": ("roe", "cir", "cor", "equity_share"),
-            "industrial": ("net_margin", "current_ratio", "equity_share", "interest_coverage"),
-            "insurance": ("claims_ratio", "expense_ratio", "reserve_cover", "equity_share")}[current.form.family]
-    texts = []
-    for ratio in RATIOS[current.form.family]:
-        if ratio.key not in keys:
-            continue
-        now = ratio.formula(current)
-        if now is None:
-            continue
-        text = f"{ratio.label} {ratio_value(now, ratio.unit)}"
-        before = ratio.formula(previous) if previous else None
-        if before is not None:
-            text += f" (bir yil avval {ratio_value(before, ratio.unit)})"
-        status = ratio.status(now)
-        if status and ratio.key in _INSIGHTS:
-            text += f": {_insight(ratio.key, status)}"
-        texts.append(text + ".")
+def _results(series: Series, t: Translator) -> list[str]:
+    current = series.current
+    main = [key for key in layout(current).results if key not in ("net_profit", "pbt")][:3]
+    texts = _changes(series, t, tuple(main))
+    texts += _drivers(series, t)
+    texts += [text for side in ("income", "expenses") if (text := _biggest(series, side, t))]
+    if current.period.quarter > 1 and current.kind == "quarter":
+        alone = dict(quarterly(series.history, "net_profit"))
+        now, before = alone.get(current.period), alone.get(current.period.previous_year())
+        if now is not None and before is not None:
+            texts.append(t("say.last_quarter", now=t.money(now), before=t.money(before)))
+    texts += _average_growth(series, t, main[0])
     return texts
 
 
-def _verdicts(result: Narrative, current: Statement, previous: Statement | None) -> None:
+def _drivers(series: Series, t: Translator) -> list[str]:
+    """Sof foydani eng ko'p oshirgan va kamaytirgan omillar."""
+    if not series.previous:
+        return []
+    steps = [step for step in profit_bridge(series.current, series.previous) or [] if step[0] != "other"]
+    texts = []
+    for sign, pick, key in ((1, max, "up"), (-1, min, "down")):
+        best = pick(steps, key=lambda s: s[1], default=None)
+        if best and best[1] * sign > 0:
+            texts.append(t(f"say.bridge_{key}", name=lower_first(t.metric(best[0])), value=signed(t.money(best[1]))))
+    return texts
+
+
+def _average_growth(series: Series, t: Translator, key: str) -> list[str]:
+    first, last = metric(series.statements[0], key), metric(series.current, key)
+    years = series.current.period.year - series.statements[0].period.year
+    if years < 2 or not first or not last or first <= 0 or last <= 0:
+        return []
+    rate = (last / first) ** (1 / years) - 1
+    return [t("say.cagr_up" if rate >= 0 else "say.cagr_down", name=t.metric(key), years=years, pct=t.number(abs(rate) * 100))]
+
+
+def _biggest(series: Series, side: str, t: Translator) -> str | None:
+    """Tarkibdagi eng katta guruh va uning bir yil avvalgi ulushi."""
+    parts = [p for p in structure(series.current, side) if p[0] != "other"]
+    if not parts or max(v for _, v in parts) <= 0:
+        return None
+    name, value = max(parts, key=lambda p: p[1])
+    before = dict(structure(series.previous, side)) if series.previous else {}
+    was = t("say.was", before=t.percent(before[name] / structure_total(series.previous, side))) if before.get(name) else ""
+    return t(f"say.biggest_{side}", name=lower_first(t(f"part.{part_name(name, parts)}")), share=t.percent(value / structure_total(series.current, side)),
+             was=was)
+
+
+# --- Balans ---------------------------------------------------------------------------------
+
+_BALANCE_KEYS = {
+    "credit": ("total_assets", "loans_gross_total", "deposits", "equity"),
+    "industrial": ("total_assets", "current_assets", "debt", "equity"),
+    "insurance": ("total_assets", "insurance_investments", "net_reserves", "equity"),
+}
+
+
+def _balance(series: Series, t: Translator) -> list[str]:
+    current = series.current
+    texts = _changes(series, t, tuple(k for k in _BALANCE_KEYS[current.form.family] if t.has(f"metric.{k}")))
+    assets = dict(structure(current, "assets"))
+    if assets and assets["other"] > 0.7 * structure_total(current, "assets"):
+        texts.append(t("say.no_assets_detail"))
+        return texts
+    return texts + [text for side in ("assets", "funding") if (text := _biggest(series, side, t))]
+
+
+# --- Bozor ---------------------------------------------------------------------------------
+
+def _market(series: Series, position: Position, t: Translator) -> list[str]:
+    texts = []
+    for s in position.standings[:3]:
+        share = t("say.market_share", share=t.share(s.share)) if s.share is not None else ""
+        was = t("say.market_was", rank=s.previous_rank) if s.previous_rank and s.previous_rank != s.rank else ""
+        texts.append(t("say.market_rank", name=t.metric(s.key), count=s.count, rank=s.rank, share=share, was=was))
+    for s in position.standings[:2]:
+        own = change(series.current, series.previous, s.key).pct
+        if own is not None and s.market_growth is not None:
+            texts.append(t("say.market_growth", name=t.metric(s.key), own=t.change(own), market=t.change(s.market_growth)))
+    rated = sorted((r for r in position.ratios if r.better_than is not None), key=lambda r: -r.better_than)
+
+    def listed(ratios) -> str:
+        return "; ".join(t("say.market_item", name=lower_first(t.ratio(r.key)), value=t.ratio_value(r.value, unit),
+                           median=t.ratio_value(r.median, unit)) for r in ratios for unit in [ratio_of(series.current, r.key).unit])
+
+    if best := [r for r in rated if r.better_than > 0.5][:2]:
+        texts.append(t("say.market_best", names=listed(best)))
+    if worst := [r for r in reversed(rated) if r.better_than < 0.5][:2]:
+        texts.append(t("say.market_worst", names=listed(worst)))
+    return texts
+
+
+# --- Koeffitsiyentlar ------------------------------------------------------------------------
+
+def _ratios(series: Series, t: Translator) -> list[str]:
+    current, previous = series.current, series.previous
+    texts = _roe(series, t)
     for ratio in RATIOS[current.form.family]:
         value = ratio.formula(current)
         status = ratio.status(value)
-        if ratio.key not in _INSIGHTS or status not in ("good", "risk"):
+        if status is None:
             continue
-        text = f"{ratio.label} {ratio_value(value, ratio.unit)}: {_insight(ratio.key, status)}."
-        (result.strengths if status == "good" else result.concerns).append(text)
-
-    overdue = _add(current.get("overdue_receivables"), current.get("overdue_payables"))
-    if overdue:
-        result.concerns.append(f"Muddati o'tgan qarzdorlik mavjud: {money(overdue)}.")
-    if not previous:
-        return
-
-    net = change(current, previous, "net_profit")
-    if net.pct is not None and net.current is not None and net.current > 0:
-        if net.pct >= 0.10:
-            result.strengths.insert(0, "Sof foyda bir yil avvalgidan sezilarli yuqori.")
-        elif net.pct <= -0.10:
-            result.concerns.insert(0, "Sof foyda bir yil avvalgidan sezilarli past.")
-
-    sales, debtors = change(current, previous, "revenue").pct, change(current, previous, "receivables").pct
-    if sales is not None and debtors is not None and debtors - sales > 0.15 and debtors > 0.10:
-        result.concerns.append(f"Debitorlik qarzi ({signed(number(debtors * 100))}%) tushumdan ({signed(number(sales * 100))}%) "
-                               "tezroq o'smoqda: to'lovlarni undirish sekinlashgan bo'lishi mumkin.")
-    cash_key = "liquid_assets" if current.form.family == "credit" else "cash"
-    cash = change(current, previous, cash_key).pct
-    if cash is not None and cash <= -0.30:
-        result.concerns.append(f"{label(current, cash_key)} bir yilda {foiz(cash)}ga kamaygan.")
-    equity = change(current, previous, "equity").pct
-    if equity is not None and equity <= -0.05:
-        result.concerns.append(f"O'z kapitali bir yilda {foiz(equity)}ga qisqargan.")
+        earlier = ratio.formula(previous) if previous else None
+        was = t("say.was", before=t.ratio_value(earlier, ratio.unit)) if earlier is not None else ""
+        texts.append(t("say.ratio", name=t.ratio(ratio.key), value=t.ratio_value(value, ratio.unit), was=was,
+                       insight=t(f"{status}.{ratio.key}")))
+    return texts
 
 
-def _insight(key: str, status: str) -> str:
-    return _INSIGHTS[key][("good", "watch", "risk").index(status)]
+def _roe(series: Series, t: Translator) -> list[str]:
+    now, before = dupont(series.current), dupont(series.previous) if series.previous else None
+    if not now or not before or abs(now.roe - before.roe) < 0.01:
+        return []
+    return [t("say.dupont", before=t.percent(before.roe), now=t.percent(now.roe), factor=t(f"dupont.{_driver(now, before)}"))]
 
 
-def _add(*values: float | None) -> float:
-    return sum(v for v in values if v)
+def _driver(now, before) -> str:
+    """ROE o'zgarishida eng katta ulushga ega omil."""
+    if now.margin * before.margin <= 0:
+        return "margin"  # foydadan zararga yoki aksincha
+    return max(("margin", "turnover", "leverage"), key=lambda k: abs(log(getattr(now, k) / getattr(before, k))))
 
 
-def _lower_first(text: str) -> str:
-    # Qisqartmalar (ROA, REPO) o'zgarmasin.
-    return text if len(text) > 1 and text[1].isupper() else text[:1].lower() + text[1:]
+# --- Ma'lumot sifati ---------------------------------------------------------------------------
+
+def _mismatches(series: Series, t: Translator) -> list[str]:
+    texts = []
+    for s in (series.current, series.previous):
+        for m in s.broken if s else []:
+            name = line_name(s, m.section, m.code, t)
+            gap = abs(m.value - m.expected)
+            if name and gap > 0.05 * max(abs(m.value), abs(m.expected)):
+                texts.append(t("warn.broken", name=f"{t.period(s.period)}, {lower_first(name)}", gap=t.money(gap)))
+    return texts
+
+
+def notice_text(notice: Notice, t: Translator) -> str:
+    return t(notice.key, **{k: t.period(v) if isinstance(v, Period) else t.money(v) for k, v in notice.values.items()})
+
+
+def line_name(s: Statement, section: str, code: str, t: Translator) -> str | None:
+    """Ko'rsatkichning tarjimasi; hisobotning ikkinchi darajali satri bo'lsa None."""
+    for line in s.form.lines:
+        if line.code == code and (line.kind == "stock") == (section == "balance"):
+            return t.metric(line.key)
+    return None
+
+
+def _corrections(s: Statement, t: Translator) -> list[str]:
+    texts, minor = [], 0
+    for fix in s.fixes:
+        name = line_name(s, fix.section, fix.code, t) if fix.code else t(f"fix.section.{fix.section}")
+        old, new = _distinct(fix.old, fix.new, t)
+        text = t(f"fix.{fix.kind}", name=name, old=old, new=new) if name else None
+        if text is None or text in texts:
+            minor += text is None
+        else:
+            texts.append(text)
+    return texts + ([t("fix.minor", count=minor)] if minor else [])
+
+
+def _distinct(old: float, new: float, t: Translator) -> tuple[str, str]:
+    """Ikki yaqin summa yaxlitlanganda bir xil ko'rinib qolmasin."""
+    for digits in (1, 2, 3):
+        texts = t.money(old, digits), t.money(new, digits)
+        if texts[0] != texts[1]:
+            break
+    return texts

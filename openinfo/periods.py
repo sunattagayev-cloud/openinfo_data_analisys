@@ -13,7 +13,6 @@ from datetime import date, timedelta
 from .config import QUARTER_CODES
 
 _QUARTER_END = {1: (3, 31), 2: (6, 30), 3: (9, 30), 4: (12, 31)}
-_ROMAN = {1: "I chorak", 2: "I yarim yillik", 3: "9 oylik", 4: "yil yakuni"}
 
 
 @dataclass(frozen=True, order=True)
@@ -29,9 +28,8 @@ class Period:
     def end(self) -> date:
         return date(self.year, *_QUARTER_END[self.quarter])
 
-    @property
-    def label(self) -> str:
-        return f"{self.year}-yil" if self.quarter == 4 else f"{self.year}-yil {_ROMAN[self.quarter]}"
+    def next_quarter(self) -> "Period":
+        return Period(self.year + 1, 1) if self.quarter == 4 else Period(self.year, self.quarter + 1)
 
     def previous_year(self, n: int = 1) -> "Period":
         return Period(self.year - n, self.quarter)

@@ -1,0 +1,138 @@
+# Interfeys yozuvlari
+app.page_title | Moliyaviy tahlil | Финансовый анализ | Financial analysis
+app.title | Tashkilot moliyaviy tahlili | Финансовый анализ организации | Company financial analysis
+app.choose | Tahlilni ko'rish uchun tashkilotni tanlang. | Выберите организацию, чтобы увидеть анализ. | Choose a company to see the analysis.
+app.intro | openinfo.uz saytidagi hisobotlar asosida: natija, balans, bozordagi o'rin va signallar. | На основе отчетов с openinfo.uz: результаты, баланс, место на рынке и сигналы. | Based on reports from openinfo.uz: results, balance sheet, market position and signals.
+app.no_reports | Bu tashkilotning hisobotlari topilmadi. | Отчеты этой организации не найдены. | No reports were found for this company.
+app.retry | Qayta urinish | Повторить | Try again
+app.empty_report | Tanlangan davr hisoboti bo'sh topshirilgan, tahlil qilib bo'lmaydi. | Отчет за выбранный период подан пустым, анализ невозможен. | The report for this period was filed empty and cannot be analysed.
+load.directory | Tashkilotlar ro'yxati yuklanmoqda... | Загружается список организаций... | Loading companies...
+load.reports | Hisobotlar yuklanmoqda... | Загружаются отчеты... | Loading reports...
+error.connection | openinfo.uz serveriga ulanib bo'lmadi. Birozdan keyin qayta urinib ko'ring. | Не удалось подключиться к openinfo.uz. Попробуйте чуть позже. | Could not reach openinfo.uz. Please try again shortly.
+error.limit | openinfo.uz so'rovlar sonini chekladi. Bir necha daqiqadan keyin qayta urinib ko'ring. | openinfo.uz ограничил число запросов. Повторите через несколько минут. | openinfo.uz is limiting requests. Please try again in a few minutes.
+error.not_found | So'ralgan hisobot openinfo.uz saytida topilmadi. | Отчет не найден на openinfo.uz. | The report was not found on openinfo.uz.
+error.http | openinfo.uz xato qaytardi (HTTP {status}). Birozdan keyin qayta urinib ko'ring. | openinfo.uz вернул ошибку (HTTP {status}). Попробуйте чуть позже. | openinfo.uz returned an error (HTTP {status}). Please try again shortly.
+error.format | openinfo.uz kutilmagan ko'rinishda javob qaytardi. | openinfo.uz вернул ответ в неожиданном формате. | openinfo.uz returned an unexpected response.
+# Tanlov
+sector.bank | Banklar | Банки | Banks
+sector.insurance | Sug'urta | Страхование | Insurance
+sector.jsc | Aksiyadorlik jamiyatlari | Акционерные общества | Joint-stock companies
+sector.microfinance | Mikromoliya | Микрофинансы | Microfinance
+pick.sector | Soha | Отрасль | Sector
+pick.organization | Tashkilot | Организация | Company
+pick.organization_hint | Nomi, tikeri yoki STIR ({count} ta tashkilot) | Название, тикер или ИНН ({count} организаций) | Name, ticker or tax ID ({count} companies)
+pick.not_listed | Ro'yxatda yo'qmi? | Нет в списке? | Not listed?
+pick.search | Nomi, STIR yoki tiker bo'yicha qidirish | Поиск по названию, ИНН или тикеру | Search by name, tax ID or ticker
+pick.search_help | Uzoq vaqtdan beri hisobot topshirmagan tashkilotlar ham topiladi. | Находит и те организации, которые давно не подавали отчеты. | Also finds companies that have not reported for a while.
+pick.nothing | Hech narsa topilmadi. | Ничего не найдено. | Nothing found.
+pick.kind | Hisobot turi | Вид отчета | Report type
+pick.annual | Yillik | Годовой | Annual
+pick.quarter | Choraklik | Квартальный | Quarterly
+pick.period | Davr | Период | Period
+pick.compare | Taqqoslash | Сравнение | Compare
+pick.years | {count} yil | {count} года | {count} years
+pick.quarter_note | {period} bilan solishtiriladi. Raqamlar yil boshidan jamlangan. | Сравнивается с периодом: {period}. Данные нарастающим итогом с начала года. | Compared with {period}. Figures are cumulative from the start of the year.
+# Sozlamalar
+set.title | Sozlamalar | Настройки | Settings
+set.language | Til | Язык | Language
+set.theme | Rejim | Тема | Theme
+set.theme_system | Tizim | Система | System
+set.theme_light | Kun | День | Day
+set.theme_dark | Tun | Ночь | Night
+set.layout | Ko'rinish | Вид | Layout
+set.layout_tabs | Bo'limlarga ajratilgan | По вкладкам | Tabs
+set.layout_page | Bitta sahifada | Одной страницей | Single page
+set.size | Matn o'lchami | Размер текста | Text size
+set.size_small | Kichik | Мелкий | Small
+set.size_normal | O'rtacha | Средний | Medium
+set.size_large | Katta | Крупный | Large
+set.sections | Ko'rsatiladigan bo'limlar | Показывать разделы | Sections shown
+set.saved | Tanlovlar manzil qatorida saqlanadi: havolani yuborsangiz, boshqalar ham aynan shu ko'rinishni ochadi. | Выбор хранится в адресной строке: по ссылке откроется тот же вид. | Choices are kept in the address bar, so a shared link opens the same view.
+# Bo'limlar
+tab.overview | Umumiy | Обзор | Overview
+tab.results | Natija | Результаты | Results
+tab.balance | Balans | Баланс | Balance sheet
+tab.market | Bozordagi o'rin | Место на рынке | Market position
+tab.ratios | Koeffitsiyentlar | Коэффициенты | Ratios
+tab.data | Raqamlar | Данные | Data
+head.director | Rahbar: {name} | Руководитель: {name} | Head: {name}
+head.inn | STIR {inn} | ИНН {inn} | Tax ID {inn}
+head.excel | Excelga yuklash | Скачать Excel | Download Excel
+kpi.no_base | O'tgan yil bilan taqqoslab bo'lmaydi | Нет данных за прошлый год | No comparison with last year
+kpi.before | bir yil avval {before} | годом ранее {before} | {before} a year earlier
+kpi.turned_negative | manfiyga o'tdi | стало отрицательным | turned negative
+kpi.turned_positive | musbatga qaytdi | вернулось в плюс | back to positive
+kpi.scope | O'rinlar «{group}» guruhi ichida hisoblangan. | Места рассчитаны внутри группы «{group}». | Ranks are calculated within “{group}”.
+kpi.rank | {count} ta ichida {rank}-o'rin | {rank}-е место из {count} | ranked {rank} of {count}
+sec.signals | Signallar | Сигналы | Signals
+sec.strengths | Kuchli tomonlar | Сильные стороны | Strengths
+sec.concerns | E'tibor talab qiladi | Требует внимания | Needs attention
+sec.notes | Bilib qo'yish foydali | К сведению | Worth knowing
+sec.no_strengths | Aniq ajralib turgan kuchli tomon topilmadi. | Явных сильных сторон не найдено. | No clear strengths were found.
+sec.no_concerns | Jiddiy xavf belgisi topilmadi. | Серьезных признаков риска не найдено. | No serious warning signs were found.
+sec.more | Yana {count} ta | Еще {count} | {count} more
+sec.summary | Qisqacha tahlil | Краткий анализ | Summary
+sec.results | Daromad va foyda | Доходы и прибыль | Income and profit
+sec.bridge | Sof foyda nima hisobiga o'zgardi | За счет чего изменилась чистая прибыль | What changed net profit
+sec.bridge_note | Har bir omilning sof foydaga ta'siri. Xarajat kamaygan bo'lsa, ta'siri musbat. | Влияние каждого фактора на чистую прибыль. Снижение расходов дает положительный вклад. | Effect of each factor on net profit. Lower costs show as a positive effect.
+sec.bridge_start | Sof foyda, {period} | Чистая прибыль, {period} | Net profit, {period}
+sec.mix | Daromad va xarajatlar tarkibi | Структура доходов и расходов | Income and expense mix
+sec.income | Daromadlar, % da | Доходы, % | Income, %
+sec.expenses | Xarajatlar, % da | Расходы, % | Expenses, %
+sec.dynamics | Choraklar bo'yicha dinamika | Динамика по кварталам | Quarterly dynamics
+sec.dynamics_note | Har bir chorakning o'zidagi natija: yil boshidan jamlangan raqamlardan ajratib olingan. | Результат отдельно за каждый квартал: выделен из данных нарастающим итогом. | Result of each quarter alone, derived from cumulative figures.
+sec.structure | Balans tarkibi | Структура баланса | Balance sheet structure
+sec.assets | Aktivlar, % da | Активы, % | Assets, %
+sec.funding | Mablag' manbalari, % da | Источники средств, % | Funding sources, %
+sec.no_balance | Bu davr uchun balans ma'lumotlari yo'q. | Нет данных баланса за этот период. | No balance sheet data for this period.
+sec.trend | Asosiy qoldiqlar | Основные остатки | Key balances
+sec.rank | O'rin va ulush | Место и доля | Rank and share
+sec.top | Yetakchilar | Лидеры | Leaders
+sec.peers | Soha bilan solishtirish | Сравнение с отраслью | Comparison with the sector
+sec.peers_note | Mediana: tashkilotlarning yarmi undan yuqori, yarmi past. Chiziq tashkilot nechta foiz raqobatchidan yaxshi ekanini ko'rsatadi. | Медиана: половина организаций выше, половина ниже. Полоса показывает, какую долю конкурентов организация опережает. | Median: half of companies are above it, half below. The bar shows the share of peers the company outperforms.
+sec.quality | Hisobot sifati | Качество отчетности | Report quality
+sec.fixes | Avtomatik tuzatilgan xatolar | Автоматически исправленные ошибки | Automatically corrected errors
+sec.fixes_note | Tashkilot hisobotni to'ldirishda yo'l qo'ygan xatolar hisobot ichidagi tengliklar asosida tuzatildi. Sof foyda satri hech qachon taxminan o'zgartirilmaydi. | Ошибки заполнения исправлены на основе внутренних равенств отчета. Строка чистой прибыли никогда не меняется по предположению. | Filing errors were corrected using the report's own internal equalities. The net profit line is never replaced by a guess.
+sec.mismatches | Tuzatib bo'lmagan nomuvofiqliklar | Неустранимые расхождения | Unresolved mismatches
+sec.clean | Hisobotda xato topilmadi. | Ошибок в отчете не найдено. | No errors were found in the report.
+sec.metrics | Asosiy ko'rsatkichlar | Основные показатели | Key figures
+sec.balance_lines | Balans satrlari | Строки баланса | Balance sheet lines
+sec.income_lines | Moliyaviy natija satrlari | Строки отчета о результатах | Income statement lines
+sec.lines_note | Satr nomlari openinfo.uz saytidagidek. Raqamlar tuzatishlardan oldingi, asl holatda. | Названия строк как на openinfo.uz. Данные до исправлений, в исходном виде. | Line names are as on openinfo.uz. Figures are original, before corrections.
+sec.dupont | ROE nimadan tashkil topgan | Из чего складывается ROE | What drives ROE
+sec.dupont_note | ROE = foyda marjasi × aktivlar aylanishi × kapital multiplikatori | ROE = маржа прибыли × оборачиваемость активов × финансовый рычаг | ROE = profit margin × asset turnover × leverage
+# Bozor
+market.scope | Kim bilan solishtiriladi | С кем сравнивать | Compare with
+market.scope_all | Barcha aksiyadorlik jamiyatlari | Все акционерные общества | All joint-stock companies
+market.updated | Bozor ma'lumotlari {date} kuni yangilangan. Shu davr uchun hisobot topshirgan {count} ta tashkilot hisobga olindi. | Данные рынка обновлены {date}. Учтены {count} организаций, подавших отчет за этот период. | Market data updated on {date}. {count} companies that reported for this period are included.
+market.none | Bu davr uchun bozor bilan solishtirishga yetarli hisobot yo'q. | За этот период недостаточно отчетов для сравнения с рынком. | Not enough reports for this period to compare with the market.
+market.metric | Ko'rsatkich | Показатель | Metric
+market.value | Qiymati | Значение | Value
+market.rank | O'rni | Место | Rank
+market.share | Ulushi | Доля | Share
+market.growth | O'sishi | Рост | Growth
+market.market_growth | Bozor o'sishi | Рост рынка | Market growth
+market.median | Mediana | Медиана | Median
+market.better | Qanchasidan yaxshi | Лучше скольких | Better than
+market.of | {rank} / {count} | {rank} / {count} | {rank} / {count}
+# Jadvallar
+table.section | Bo'lim | Раздел | Section
+table.balance | Balans | Баланс | Balance sheet
+table.income | Moliyaviy natija | Финансовый результат | Income statement
+table.metric | Ko'rsatkich | Показатель | Metric
+table.code | Kod | Код | Code
+table.line | Satr | Строка | Line
+table.change | O'zgarish | Изменение | Change
+table.change_pct | O'zgarish, % | Изменение, % | Change, %
+table.ratio | Koeffitsiyent | Коэффициент | Ratio
+table.group | Guruh | Группа | Group
+table.formula | Formula | Формула | Formula
+table.unit | Birlik | Единица | Unit
+table.verdict | Baho | Оценка | Verdict
+table.mln | mln so'm | млн сум | UZS m
+table.text | Matn | Текст | Text
+verdict.good | Yaxshi | Хорошо | Good
+verdict.watch | O'rtacha | Средне | Fair
+verdict.risk | E'tibor talab | Требует внимания | Needs attention
+foot.ratios | Baho umumiy amaliyotdagi mo'ljallarga asoslangan, rasmiy me'yor emas. f.p. = foiz punkti. | Оценка основана на общепринятых ориентирах, это не официальный норматив. п.п. = процентный пункт. | Verdicts use common rules of thumb, not official requirements. pp = percentage points.
+foot.source | Manba: {links}. Tashkilotning o'zi openinfo.uz saytida e'lon qilgan hisobotlar. Tahlil axborot uchun, investitsiya tavsiyasi emas. | Источник: {links}. Отчеты опубликованы самой организацией на openinfo.uz. Анализ носит информационный характер и не является инвестиционной рекомендацией. | Source: {links}. Reports were published by the company itself on openinfo.uz. This analysis is for information only and is not investment advice.

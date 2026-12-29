@@ -15,14 +15,13 @@ from pathlib import Path
 
 from openinfo.client import OpenInfoClient, OpenInfoError
 from openinfo.config import ENDPOINTS, Endpoint
-from openinfo.parser import to_number
+from openinfo.parser import compact_rows, payload_rows
 from openinfo.periods import detect_period
 
 # Qaysi yildan boshlab: o'tgan yil bilan solishtirish va dinamika uchun yetarli.
 FIRST_YEAR = {"annual": 2022, "quarter": 2024}
 ORDER = ("bank_quarter", "bank_annual", "insurance_quarter", "insurance_annual", "microfinance_quarter",
          "jsc_quarter", "jsc_annual")
-VALUE_KEYS = ("value", "value1", "value2", "value3", "value4")
 
 
 class Pace:
@@ -36,28 +35,16 @@ class Pace:
         self._last = time.monotonic()
 
 
-def compact_rows(rows: list[dict], id_field: str) -> list[list]:
-    """Faqat kod va noldan farqli qiymatlar: [kod, qiymat] yoki [kod, value1, value2, ...]."""
-    result = []
-    for row in rows or []:
-        code = row.get(id_field)
-        values = [to_number(row[k]) or 0 for k in VALUE_KEYS if k in row]
-        if code is not None and any(values):
-            result.append([str(code), *(int(v) if float(v).is_integer() else v for v in values)])
-    return result
-
-
 def compact(row: dict, payload: dict, endpoint: Endpoint) -> dict:
-    prefix = "quarter_" if endpoint.kind == "quarter" else ""
-    id_field = "title_id" if endpoint.form == "bank" else "tnum"
+    balance, income = payload_rows(payload, endpoint.kind)
     period = detect_period(row, endpoint.kind)
     return {
         "id": row["id"], "updated": row.get("updated_at"), "pub": row.get("pub_date"), "period": [period.year, period.quarter],
         "org": {"id": row.get("organization"), "inn": row.get("organization_inn"), "name": row.get("organization_name"),
                 "short": row.get("organization_short_name"), "ticker": row.get("organization_ticket_name"),
                 "okonh": row.get("organization_okonh"), "soato": row.get("organization_soato")},
-        "bal": compact_rows(payload.get(f"{prefix}balance_sheet_report"), id_field),
-        "inc": compact_rows(payload.get(f"{prefix}financial_results_report"), id_field),
+        "bal": compact_rows(balance, endpoint.form),
+        "inc": compact_rows(income, endpoint.form),
     }
 
 

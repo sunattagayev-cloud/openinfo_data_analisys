@@ -13,7 +13,6 @@ PAGE_SIZE = 500
 @dataclass(frozen=True)
 class Endpoint:
     key: str
-    name: str
     path: str
     form: str  # hisobot shakli: bank | insurance | jsc | microfinance
     kind: str  # annual | quarter
@@ -26,13 +25,13 @@ class Endpoint:
 ENDPOINTS: dict[str, Endpoint] = {
     e.key: e
     for e in (
-        Endpoint("bank_annual", "Bank - Yillik", "bank/annual", "bank", "annual"),
-        Endpoint("bank_quarter", "Bank - Choraklik", "bank/quarter", "bank", "quarter"),
-        Endpoint("insurance_annual", "Sug'urta - Yillik", "insurance/annual", "insurance", "annual"),
-        Endpoint("insurance_quarter", "Sug'urta - Choraklik", "insurance/quarter", "insurance", "quarter"),
-        Endpoint("jsc_annual", "AJ - Yillik", "jsc/annual", "jsc", "annual"),
-        Endpoint("jsc_quarter", "AJ - Choraklik", "jsc/quarter", "jsc", "quarter"),
-        Endpoint("microfinance_quarter", "Mikromoliya - Choraklik", "microfinance/quarter", "microfinance", "quarter"),
+        Endpoint("bank_annual", "bank/annual", "bank", "annual"),
+        Endpoint("bank_quarter", "bank/quarter", "bank", "quarter"),
+        Endpoint("insurance_annual", "insurance/annual", "insurance", "annual"),
+        Endpoint("insurance_quarter", "insurance/quarter", "insurance", "quarter"),
+        Endpoint("jsc_annual", "jsc/annual", "jsc", "annual"),
+        Endpoint("jsc_quarter", "jsc/quarter", "jsc", "quarter"),
+        Endpoint("microfinance_quarter", "microfinance/quarter", "microfinance", "quarter"),
     )
 }
 
@@ -40,7 +39,6 @@ ENDPOINTS: dict[str, Endpoint] = {
 @dataclass(frozen=True)
 class Sector:
     key: str
-    label: str
     # Tashkilotlar ro'yxati shu manzillarning eng yangi yozuvlaridan yig'iladi.
     directory: tuple[tuple[str, int], ...]  # (endpoint, nechta sahifa)
     # Tanlangan tashkilotning hisobotlari shu manzillardan qidiriladi.
@@ -53,12 +51,12 @@ class Sector:
 SECTORS: dict[str, Sector] = {
     s.key: s
     for s in (
-        Sector("bank", "Banklar", (("bank_quarter", 1), ("bank_annual", 1)), ("bank_annual", "bank_quarter")),
-        Sector("insurance", "Sug'urta", (("insurance_quarter", 1), ("insurance_annual", 1)),
+        Sector("bank", (("bank_quarter", 1), ("bank_annual", 1)), ("bank_annual", "bank_quarter")),
+        Sector("insurance", (("insurance_quarter", 1), ("insurance_annual", 1)),
                ("insurance_annual", "insurance_quarter")),
-        Sector("jsc", "Aksiyadorlik jamiyatlari", (("jsc_quarter", 3), ("jsc_annual", 2)),
+        Sector("jsc", (("jsc_quarter", 3), ("jsc_annual", 2)),
                ("jsc_annual", "jsc_quarter")),
-        Sector("microfinance", "Mikromoliya", (("microfinance_quarter", 1), ("bank_annual", 1), ("bank_quarter", 1)),
+        Sector("microfinance", (("microfinance_quarter", 1), ("bank_annual", 1), ("bank_quarter", 1)),
                ("microfinance_quarter", "bank_annual", "bank_quarter")),
     )
 }

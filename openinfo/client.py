@@ -10,7 +10,11 @@ from .config import PAGE_SIZE, Endpoint
 
 
 class OpenInfoError(RuntimeError):
-    """Foydalanuvchiga ko'rsatish mumkin bo'lgan xato."""
+    """Foydalanuvchiga ko'rsatiladigan xato. `code` matni: locales/ui.txt, error.<code>."""
+
+    def __init__(self, code: str, **values):
+        super().__init__(f"{code} {values or ''}".strip())
+        self.code, self.values = code, values
 
 
 class OpenInfoClient:
@@ -56,9 +60,7 @@ class OpenInfoClient:
                 response = self._session.get(url, params=params, timeout=self._timeout)
             except requests.RequestException as exc:
                 if last:
-                    raise OpenInfoError(
-                        "openinfo.uz serveriga ulanib bo'lmadi. Internet aloqasini tekshirib, qayta urinib ko'ring."
-                    ) from exc
+                    raise OpenInfoError("connection") from exc
                 self._sleep(2 ** attempt)
                 continue
             self.last_headers = dict(response.headers)
@@ -66,15 +68,15 @@ class OpenInfoClient:
                 self._sleep(self._delay(response, attempt))
                 continue
             if response.status_code == 429:
-                raise OpenInfoError("openinfo.uz so'rovlar sonini chekladi. Bir necha daqiqadan keyin qayta urinib ko'ring.")
+                raise OpenInfoError("limit")
             if response.status_code == 404:
-                raise OpenInfoError("So'ralgan hisobot openinfo.uz saytida topilmadi.")
+                raise OpenInfoError("not_found")
             if not response.ok:
-                raise OpenInfoError(f"openinfo.uz xato qaytardi (HTTP {response.status_code}).")
+                raise OpenInfoError("http", status=response.status_code)
             try:
                 return response.json()
             except ValueError as exc:
-                raise OpenInfoError("openinfo.uz kutilmagan formatda javob qaytardi.") from exc
+                raise OpenInfoError("format") from exc
         raise AssertionError("unreachable")
 
     @staticmethod
