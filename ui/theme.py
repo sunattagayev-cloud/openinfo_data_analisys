@@ -78,6 +78,8 @@ _RULES = """
 .block-container {padding-top: 4rem; max-width: 1280px;}
 .stApp h1 {font-size: 2.1rem; padding-bottom: .3rem;} .stApp h2 {font-size: 1.7rem;} .stApp h3 {font-size: 1.35rem;}
 .logo {display: block; height: 4.4rem; width: auto; max-width: 100%;}
+.basis {margin: 0 0 .6rem; color: var(--muted); font-size: 1rem; line-height: 1.5;}
+.basis a, .basis a:visited {color: var(--accent) !important;}
 .org-title {font-size: 1.55rem; font-weight: 650; line-height: 1.25; margin: 0; color: var(--ink);}
 .org-meta {color: var(--muted); font-size: .9rem; margin: .25rem 0 0;}
 .headline {font-size: 1.12rem; line-height: 1.5; margin: 1rem 0 .4rem; color: var(--ink); max-width: 62rem;}

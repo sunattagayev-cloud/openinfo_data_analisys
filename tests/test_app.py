@@ -44,6 +44,13 @@ def test_start_page_has_no_errors(app):
     assert clean(app) and app.title[0].value == "Tashkilot moliyaviy tahlili"
 
 
+@pytest.mark.parametrize("language, text", [("uz", "e'lon qilingan hisobotlar asosida"), ("ru", "на основе отчетов"), ("en", "based on reports")])
+def test_source_of_the_analysis_is_shown_at_the_top(app, language, text):
+    app.query_params["lang"] = language
+    app.run()
+    assert clean(app) and any(text in block.proto.body and "https://openinfo.uz" in block.proto.body for block in app.get("html"))
+
+
 @pytest.mark.parametrize("dark, grey", [(False, "#575756"), (True, "#d6d6d5")])
 def test_logo_fits_the_theme(monkeypatch, dark, grey):
     from base64 import b64decode

@@ -1,8 +1,9 @@
 # Interfeys yozuvlari
 app.page_title | Moliyaviy tahlil | Финансовый анализ | Financial analysis
 app.title | Tashkilot moliyaviy tahlili | Финансовый анализ организации | Company financial analysis
+app.basis | Tahlillar {site} saytida e'lon qilingan hisobotlar asosida amalga oshiriladi. | Анализ проводится на основе отчетов, опубликованных на сайте {site}. | The analysis is based on reports published on {site}.
 app.choose | Tahlilni ko'rish uchun tashkilotni tanlang. | Выберите организацию, чтобы увидеть анализ. | Choose a company to see the analysis.
-app.intro | openinfo.uz saytidagi hisobotlar asosida: natija, balans, bozordagi o'rin va signallar. | На основе отчетов с openinfo.uz: результаты, баланс, место на рынке и сигналы. | Based on reports from openinfo.uz: results, balance sheet, market position and signals.
+app.intro | Natijalar, balans, bozordagi o'rin va signallar chiqadi. | Появятся результаты, баланс, место на рынке и сигналы. | You will see results, balance sheet, market position and signals.
 app.no_reports | Bu tashkilotning hisobotlari topilmadi. | Отчеты этой организации не найдены. | No reports were found for this company.
 app.retry | Qayta urinish | Повторить | Try again
 app.empty_report | Tanlangan davr hisoboti bo'sh topshirilgan, tahlil qilib bo'lmaydi. | Отчет за выбранный период подан пустым, анализ невозможен. | The report for this period was filed empty and cannot be analysed.

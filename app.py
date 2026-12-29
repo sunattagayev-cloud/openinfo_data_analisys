@@ -21,6 +21,7 @@ from ui.charts import Charts
 from ui.export import to_excel
 
 HOUR = 3600
+SITE_LINK = '<a href="https://openinfo.uz" target="_blank" rel="noopener">openinfo.uz</a>'
 SECTIONS = ("results", "balance", "market", "ratios", "data")
 
 language = state.seed("lang", "lang", list(LANGUAGES), "uz")
@@ -87,6 +88,7 @@ def header() -> None:
         state.save("sections", ",".join(s for s in SECTIONS if s in st.session_state["sections"]), ",".join(SECTIONS))
         st.caption(t("set.saved"))
     st.title(t("app.title"), anchor=False)
+    st.html(f'<p class="basis">{t("app.basis", site=SITE_LINK)}</p>')
 
 
 def _choice(key: str, options: list, default, label, title: str) -> None:
