@@ -3,10 +3,8 @@ from __future__ import annotations
 
 from html import escape
 
-import pandas as pd
-
 from openinfo.analysis import COST_KEYS, NEUTRAL_KEYS, RATIOS, change, dupont, layout, metric, ratio_of
-from openinfo.i18n import Translator, is_flat
+from openinfo.i18n import DASH, Translator, is_flat, signed
 from openinfo.market import Position
 from openinfo.parser import Statement
 from openinfo.service import Series
@@ -93,6 +91,19 @@ def _table(head: list[tuple[str, str]], rows: list[str]) -> str:
     return f'<div class="table-scroll"><table class="grid-table"><thead><tr>{cells}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
 
 
+def oldest(series: Series, i: int) -> str:
+    """Uch davrdan eng eskisining klassi: HTML variantda "2 yil" tanlansa, shu ustun va chiziqlar yashiriladi."""
+    return " y3" if len(series.statements) == 3 and i == 0 else ""
+
+
+def _period_heads(series: Series, t: Translator) -> list[tuple[str, str]]:
+    return [(t.period(s.period), oldest(series, i).strip()) for i, s in enumerate(series.statements)]
+
+
+def _period_cells(series: Series, texts: list[str]) -> str:
+    return "".join(f'<td class="{oldest(series, i).strip()}">{text}</td>' if oldest(series, i) else f"<td>{text}</td>" for i, text in enumerate(texts))
+
+
 def _verdict(status: str | None, t: Translator) -> str:
     if status is None:
         return ""
@@ -103,7 +114,7 @@ def _verdict(status: str | None, t: Translator) -> str:
 def ratio_table(series: Series, t: Translator) -> str:
     statements = series.statements
     compare = len(statements) > 1
-    head = [(t("table.ratio"), ""), *((t.period(s.period), "") for s in statements), *([(t("table.change"), "")] if compare else []),
+    head = [(t("table.ratio"), ""), *_period_heads(series, t), *([(t("table.change"), "")] if compare else []),
             (t("table.verdict"), "left")]
     body, group = [], None
     for ratio in RATIOS[series.current.form.family]:
@@ -113,7 +124,7 @@ def ratio_table(series: Series, t: Translator) -> str:
         if ratio.group != group:
             group = ratio.group
             body.append(f'<tr class="group"><td colspan="{len(head)}">{escape(t(f"group.{group}"))}</td></tr>')
-        cells = "".join(f"<td>{t.ratio_value(v, ratio.unit)}</td>" for v in values)
+        cells = _period_cells(series, [t.ratio_value(v, ratio.unit) for v in values])
         if compare:
             before = ratio.formula(series.previous) if series.previous else None
             diff = None if before is None else values[-1] - before
@@ -152,55 +163,30 @@ def peer_table(series: Series, position: Position, t: Translator) -> str:
 
 
 def dupont_table(series: Series, t: Translator) -> str | None:
-    found = [(s, dupont(s)) for s in series.statements]
-    found = [(s, d) for s, d in found if d]
-    if not found or found[-1][0] is not series.current:
+    found = [dupont(s) for s in series.statements]
+    if not found[-1]:
         return None
-    head = [(t("table.metric"), ""), *((t.period(s.period), "") for s, _ in found)]
+    head = [(t("table.metric"), ""), *_period_heads(series, t)]
     lines = [(t("dupont.margin"), lambda d: t.percent(d.margin)), (t("dupont.turnover"), lambda d: t.number(d.turnover, 2)),
              (t("dupont.leverage"), lambda d: t.number(d.leverage, 2)), (t.ratio("roe"), lambda d: t.percent(d.roe))]
-    rows = [f'<tr><td>{escape(name[:1].upper() + name[1:])}</td>{"".join(f"<td>{show(d)}</td>" for _, d in found)}</tr>' for name, show in lines]
+    rows = [f'<tr><td>{escape(name[:1].upper() + name[1:])}</td>{_period_cells(series, [show(d) if d else DASH for d in found])}</tr>'
+            for name, show in lines]
     return _table(head, rows)
 
 
-# --- Batafsil jadvallar (Excel uchun ham): summalar ming so'mda ---------------------------
-
-def metrics_frame(series: Series, t: Translator) -> pd.DataFrame:
-    current, previous = series.current, series.previous
-    rows = []
-    for line in current.form.lines:
+def metrics_table(series: Series, t: Translator) -> str:
+    """Barcha asosiy ko'rsatkichlar davrlar kesimida."""
+    head = [(t("table.metric"), ""), *_period_heads(series, t), (t("table.change"), ""), ("%", "")]
+    rows, section = [], None
+    for line in series.current.form.lines:
         values = [metric(s, line.key) for s in series.statements]
         if not any(values):
             continue
-        ch = change(current, previous, line.key)
-        rows.append({t("table.section"): t("table.balance" if line.kind == "stock" else "table.income"), t("table.metric"): t.metric(line.key),
-                     **{t.period(s.period): v for s, v in zip(series.statements, values)},
-                     t("table.change"): ch.diff, t("table.change_pct"): ch.pct})
-    return pd.DataFrame(rows)
-
-
-def lines_frame(series: Series, section: str, t: Translator) -> pd.DataFrame:
-    """Hisobotning barcha satrlari: saytdagi nomlari va tuzatishlardan oldingi raqamlari bilan."""
-    same_form = [s for s in series.statements if s.form.key == series.current.form.key and any(getattr(s.sheet, section).values())]
-    titles: dict[str, str] = {}
-    for s in reversed(same_form):
-        for code, title in s.titles.get(section, {}).items():
-            titles.setdefault(code, title)
-    values = {s.period: getattr(s.sheet, section) for s in same_form}
-    codes = [c for c in titles if any(v.get(c) for v in values.values())]
-    data = {t("table.code"): codes, t("table.line"): [titles[c] for c in codes],
-            **{t.period(p): [v.get(c) or 0.0 for c in codes] for p, v in values.items()}}
-    if series.current.form.id_field == "title_id":  # bank shaklida rasmiy satr kodi yo'q
-        del data[t("table.code")]
-    return pd.DataFrame(data)
-
-
-def styled(frame: pd.DataFrame, t: Translator):
-    """Ekranda summalar qulay birlikda, saralash esa haqiqiy qiymat bo'yicha."""
-    numeric = list(frame.select_dtypes("number"))
-    percent = t("table.change_pct")
-    return frame.style.format({c: t.change if c == percent else _money_or_dash(t) for c in numeric}, na_rep="–")
-
-
-def _money_or_dash(t: Translator):
-    return lambda v: "–" if pd.isna(v) or not v else t.money(v)
+        name = "table.balance" if line.kind == "stock" else "table.income"
+        if name != section:
+            section = name
+            rows.append(f'<tr class="group"><td colspan="{len(head)}">{escape(t(name))}</td></tr>')
+        ch = change(series.current, series.previous, line.key)
+        rows.append(f'<tr><td>{escape(t.metric(line.key))}</td>{_period_cells(series, [t.money(v) if v else DASH for v in values])}'
+                    f'<td>{signed(t.money(ch.diff)) if ch.diff else DASH}</td><td>{t.change(ch.pct)}</td></tr>')
+    return _table(head, rows)

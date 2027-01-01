@@ -12,7 +12,7 @@ from openinfo.narrative import Narrative
 from openinfo.service import Series
 from openinfo.signals import Signal
 
-from .blocks import lines_frame, metrics_frame
+from .frames import lines_frame, metrics_frame
 
 
 def to_excel(series: Series, narrative: Narrative, signals: list[Signal], position: Position | None, organization: str,

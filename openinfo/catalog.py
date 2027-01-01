@@ -71,25 +71,29 @@ def search_organizations(client: OpenInfoClient, sector_key: str, text: str) -> 
 
 def find_reports(client: OpenInfoClient, sector_key: str, org: Organization) -> list[ReportRef]:
     """Tashkilotning barcha hisobotlari: har davr uchun bittadan, eng yangisi birinchi."""
-    best: dict[tuple[str, Period], ReportRef] = {}
+    found = []
     for endpoint_key in SECTORS[sector_key].sources:
         endpoint = ENDPOINTS[endpoint_key]
-        chosen: dict[tuple[str, Period], ReportRef] = {}
         for row in client.list_reports(endpoint, search=org.inn or org.short_name or org.name):
-            if row.get("organization") != org.id:
-                continue
-            period = detect_period(row, endpoint.kind)
-            if period is None:
-                continue
-            # IV chorak hisoboti yillikning o'rnini bosadi (yillik hisobot bo'lsa, u ustun).
-            kind = "annual" if period.quarter == 4 else endpoint.kind
-            ref = ReportRef(endpoint_key, int(row["id"]), kind, period, row.get("pub_date") or "")
-            slot = (kind, period)
-            # Bir davr uchun qayta topshirilgan bo'lsa, eng oxirgi e'lon qilingani olinadi.
-            if slot not in chosen or ref.pub_date > chosen[slot].pub_date:
-                chosen[slot] = ref
-        for slot, ref in chosen.items():
-            best.setdefault(slot, ref)
+            period = detect_period(row, endpoint.kind) if row.get("organization") == org.id else None
+            if period is not None:
+                found.append(report_ref(endpoint_key, int(row["id"]), period, row.get("pub_date") or ""))
+    return one_per_period(found, SECTORS[sector_key].sources)
+
+
+def report_ref(endpoint_key: str, report_id: int, period: Period, pub_date: str) -> ReportRef:
+    """IV chorak hisoboti yillikning o'rnini bosadi (yillik hisobot bo'lsa, u ustun)."""
+    kind = "annual" if period.quarter == 4 else ENDPOINTS[endpoint_key].kind
+    return ReportRef(endpoint_key, report_id, kind, period, pub_date)
+
+
+def one_per_period(refs: list[ReportRef], sources: tuple[str, ...]) -> list[ReportRef]:
+    """Manbalar ro'yxatida oldin turgani, bir manbada esa eng oxirgi e'lon qilingani olinadi."""
+    best: dict[tuple[str, Period], ReportRef] = {}
+    for ref in sorted(refs, key=lambda r: r.pub_date, reverse=True):
+        known = best.get((ref.kind, ref.period))
+        if known is None or sources.index(ref.endpoint) < sources.index(known.endpoint):
+            best[ref.kind, ref.period] = ref
     return sorted(best.values(), key=lambda r: (r.period, r.pub_date), reverse=True)
 
 

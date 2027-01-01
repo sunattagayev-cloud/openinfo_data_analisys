@@ -204,7 +204,9 @@ def _driver(now, before) -> str:
     """ROE o'zgarishida eng katta ulushga ega omil."""
     if now.margin * before.margin <= 0:
         return "margin"  # foydadan zararga yoki aksincha
-    return max(("margin", "turnover", "leverage"), key=lambda k: abs(log(getattr(now, k) / getattr(before, k))))
+    ratios = {k: getattr(now, k) / getattr(before, k) if getattr(before, k) else 0.0 for k in ("margin", "turnover", "leverage")}
+    # Ishorasi o'zgargan omil (masalan, daromad yoki kapital manfiyga o'tgan) eng kuchlisi.
+    return max(ratios, key=lambda k: abs(log(ratios[k])) if ratios[k] > 0 else float("inf"))
 
 
 # --- Ma'lumot sifati ---------------------------------------------------------------------------

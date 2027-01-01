@@ -3,22 +3,24 @@ from __future__ import annotations
 
 import re
 from datetime import date
+from html import escape
+from urllib.parse import urlencode
 
 import streamlit as st
 
-from openinfo.analysis import layout, metric
 from openinfo.catalog import Organization, ReportRef, find_reports, load_directory, search_organizations
 from openinfo.client import OpenInfoError, shared_client
 from openinfo.config import ENDPOINTS, SECTORS
 from openinfo.i18n import LANGUAGES, Translator
-from openinfo.market import Market, Position, parse_key, period_key, position, shared_market
-from openinfo.narrative import build_narrative
+from openinfo.market import Market, parse_key, period_key, shared_market
 from openinfo.periods import Period
 from openinfo.service import Series, build_series
-from openinfo.signals import build_signals
-from ui import blocks, state, theme
+from openinfo.view import Analysis, find_positions, scope_name
+from ui import blocks, chart_data, frames, state, theme
 from ui.charts import Charts
 from ui.export import to_excel
+from ui.palette import logo
+from web.bundle import SITE_URL, single_report
 
 HOUR = 3600
 SITE_LINK = '<a href="https://openinfo.uz" target="_blank" rel="noopener">openinfo.uz</a>'
@@ -56,9 +58,10 @@ def report(endpoint: str, report_id: int) -> dict:
 
 # --- Sozlamalar -------------------------------------------------------------------
 
-def header() -> None:
+def header():
+    """Sahifa tepasi. Qaytaradigan joyi tanlov ma'lum bo'lgach to'ldiriladi: HTML variant havolasi shu tashkilotni ochadi."""
     brand, languages, settings = st.columns([4.2, 2.1, 1.3], vertical_alignment="center")
-    brand.html(theme.logo())
+    brand.html(logo(theme.is_dark()))
     languages.segmented_control(t("set.language"), list(LANGUAGES), format_func=LANGUAGES.get, key="lang", required=True,
                                 label_visibility="collapsed")
     state.save("lang", st.session_state["lang"], "uz")
@@ -75,7 +78,14 @@ def header() -> None:
         state.save("sections", ",".join(s for s in SECTIONS if s in st.session_state["sections"]), ",".join(SECTIONS))
         st.caption(t("set.saved"))
     st.title(t("app.title"), anchor=False)
-    st.html(f'<p class="basis">{t("app.basis", site=SITE_LINK)}</p>')
+    return st.empty()
+
+
+def basis(slot, period: Period | None = None) -> None:
+    params = st.query_params.to_dict() | ({"period": period_key(period)} if period else {})
+    html_site = f"{SITE_URL}?{urlencode(params)}".rstrip("?")
+    slot.html(f'<p class="basis">{t("app.basis", site=SITE_LINK)} '
+              f'<a href="{escape(html_site)}" target="_blank" rel="noopener">{t("web.other_version")}</a></p>')
 
 
 def _choice(key: str, options: list, default, label, title: str) -> None:
@@ -153,24 +163,12 @@ def _wanted_period() -> Period | None:
 # --- Tahlil bo'limlari --------------------------------------------------------------
 
 class Page:
-    def __init__(self, series: Series, organization: Organization, market: Market | None):
-        self.series, self.organization, self.market = series, organization, market
-        self.positions = self._positions()
-        self.main = next(iter(self.positions.values()), None)
-        self.narrative = build_narrative(series, self.main, t)
-        self.signals = build_signals(series, self.main, t)
+    def __init__(self, series: Series, sector: str, organization: Organization, market: Market | None):
+        self.series, self.sector, self.organization, self.market = series, sector, organization, market
+        self.positions = find_positions(series, market, organization.id, organization.short_name, organization.branch)
+        self.analysis = Analysis(series, self.positions, market, t)
+        self.main, self.narrative, self.signals = self.analysis.main, self.analysis.narrative, self.analysis.signals
         self.charts = Charts(t, theme.palette(), theme.FONT_SIZES[st.session_state["size"]] * 0.82)
-
-    def _positions(self) -> dict[str, Position]:
-        """Avval tarmoq ichida (AJ), keyin butun soha bo'yicha."""
-        if not self.market:
-            return {}
-        org, member = self.organization, self.market.members.get(self.organization.id)
-        branch = (member.branch if member else "") or org.branch
-        scopes = [branch, None] if branch and t.has(f"branch.{branch}") and self.market.sector == "jsc" else [None]
-        found = {scope or "sector": position(self.market, self.series.current, self.series.previous, org.id, org.short_name, scope)
-                 for scope in scopes}
-        return {scope: p for scope, p in found.items() if p and (p.standings or p.ratios)}
 
     def top(self) -> None:
         series, org, narrative = self.series, self.organization, self.narrative
@@ -179,22 +177,25 @@ class Page:
         file_name = re.sub(r"[^\w-]+", "_", f"{org.short_name}_{t.period(series.current.period)}").strip("_")
         action.download_button(t("head.excel"), lambda: to_excel(series, narrative, self.signals, self.main, org.name, t),
                                file_name=f"{file_name}.xlsx", width="stretch")
+        action.download_button(t("web.get_file"), lambda: single_report(series, self.positions, self.market, self.sector, org.inn, org.name,
+                                                                        org.short_name, t.language),
+                               file_name=f"{file_name}.html", mime="text/html", width="stretch")
         st.html(f'<p class="headline">{narrative.headline}</p>')
         if narrative.warnings:
             st.warning("  \n".join(narrative.warnings))
         st.html(blocks.kpi_cards(series, self.main, t))
         if self.main and self.market.sector == "jsc":
-            st.caption(t("kpi.scope", group=scope_name(self.main.scope)))
+            st.caption(t("kpi.scope", group=scope_name(self.main.scope, t)))
 
     def overview(self) -> None:
         left, right = st.columns(2, gap="large")
         with left:
             st.subheader(t("sec.concerns"), anchor=False)
-            st.html(blocks.signal_list([s for s in self.signals if s.severity in ("bad", "warn")], t("sec.no_concerns"), t))
+            st.html(blocks.signal_list(self.analysis.signals_of("bad", "warn"), t("sec.no_concerns"), t))
         with right:
             st.subheader(t("sec.strengths"), anchor=False)
-            st.html(blocks.signal_list([s for s in self.signals if s.severity == "good"], t("sec.no_strengths"), t))
-        notes = [s for s in self.signals if s.severity == "info"]
+            st.html(blocks.signal_list(self.analysis.signals_of("good"), t("sec.no_strengths"), t))
+        notes = self.analysis.signals_of("info")
         columns = st.columns(2, gap="large") if notes else [st.container()]
         with columns[0]:
             st.subheader(t("sec.summary"), anchor=False)
@@ -231,8 +232,7 @@ class Page:
                     st.info(t("sec.no_balance"))
 
     def _dynamics(self) -> None:
-        options = [k for k in dict.fromkeys(("net_profit", *layout(self.series.current).results))
-                   if self.charts.dynamics(self.series, k) and any(metric(s, k) for s in self.series.history)]
+        options = chart_data.dynamics_keys(self.series)
         if not options:
             return
         st.subheader(t("sec.dynamics"), anchor=False)
@@ -246,10 +246,7 @@ class Page:
         st.subheader(t("sec.structure"), anchor=False)
         self._pair(("assets", "funding"))
         st.html(blocks.facts(self.narrative.balance))
-        keys = {"credit": ("total_assets", "loans_gross_total", "deposits", "equity"),
-                "industrial": ("total_assets", "current_assets", "debt", "equity"),
-                "insurance": ("total_assets", "net_reserves", "equity")}[self.series.current.form.family]
-        trend = self.charts.balances(self.series, keys)
+        trend = self.charts.balances(self.series)
         if trend:
             st.subheader(t("sec.trend"), anchor=False)
             plot(trend, "trend")
@@ -262,7 +259,8 @@ class Page:
         scope = scopes[0]
         if len(scopes) > 1:
             state.seed("scope", "", scopes, scopes[0])
-            scope = st.segmented_control(t("market.scope"), scopes, key="scope", required=True, format_func=scope_name)
+            scope = st.segmented_control(t("market.scope"), scopes, key="scope", required=True,
+                                         format_func=lambda k: scope_name(k, t))
         place = self.positions[scope]
         texts = self.narrative.market if place is self.main else []
         count = max([s.count for s in place.standings] + [r.count for r in place.ratios])
@@ -310,13 +308,13 @@ class Page:
         if narrative.mismatches:
             with st.expander(t("sec.mismatches")):
                 st.html(blocks.facts(narrative.mismatches))
-        frames = {t("sec.metrics"): blocks.metrics_frame(self.series, t), t("sec.balance_lines"): blocks.lines_frame(self.series, "balance", t),
-                  t("sec.income_lines"): blocks.lines_frame(self.series, "income", t)}
-        for i, (tab, frame) in enumerate(zip(st.tabs(list(frames)), frames.values())):
+        tables = {t("sec.metrics"): frames.metrics_frame(self.series, t), t("sec.balance_lines"): frames.lines_frame(self.series, "balance", t),
+                  t("sec.income_lines"): frames.lines_frame(self.series, "income", t)}
+        for i, (tab, frame) in enumerate(zip(st.tabs(list(tables)), tables.values())):
             with tab:
                 if i:
                     st.caption(t("sec.lines_note"))
-                st.dataframe(blocks.styled(frame, t), hide_index=True, width="stretch")
+                st.dataframe(frames.styled(frame, t), hide_index=True, width="stretch")
 
     def show(self) -> None:
         self.top()
@@ -337,18 +335,16 @@ class Page:
         st.caption(t("foot.source", links=links))
 
 
-def scope_name(scope: str) -> str:
-    return t("market.scope_all" if scope == "sector" else f"branch.{scope}")
-
-
 def plot(figure, key: str) -> None:
     st.plotly_chart(figure, width="stretch", theme=None, key=key, config={"displayModeBar": False})
 
 
 def main() -> None:
-    header()
+    slot = header()
+    basis(slot)
     try:
         sector, organization = choose_organization()
+        basis(slot)
         if organization is None:
             st.caption(f"{t('app.choose')} {t('app.intro')}")
             state.finish()
@@ -359,6 +355,7 @@ def main() -> None:
             st.warning(t("app.no_reports"))
             return
         kind, period, count = choose_period(refs)
+        basis(slot, period)
         state.finish()
         st.divider()
         market = shared_market(sector)
@@ -367,7 +364,7 @@ def main() -> None:
         if series.current.is_empty:
             st.warning(t("app.empty_report"))
             return
-        Page(series, organization, market).show()
+        Page(series, sector, organization, market).show()
     except OpenInfoError as error:
         st.error(t(f"error.{error.code}", **error.values))
         if st.button(t("app.retry")):

@@ -88,7 +88,9 @@ class Translator:
         return self.percent(value, 2 if value and abs(value) < 0.001 else 1)
 
     def change(self, value: float | None) -> str:
-        """Ishorali foiz: +12,3%. O'n barobardan katta o'sish "×18,8" ko'rinishida."""
+        """Ishorali foiz: +12,3%. O'n barobardan katta o'sish "×18,8", mingdan kattasi ">×1000" ko'rinishida."""
+        if value is not None and value >= 999:
+            return f">×{self.number(1000, 0)}"
         if value is not None and value >= 9:
             return f"×{self.number(value + 1)}"
         return DASH if value is None else signed(self.percent(value))

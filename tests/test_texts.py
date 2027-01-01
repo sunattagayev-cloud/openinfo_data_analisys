@@ -172,3 +172,14 @@ def test_quarterly_values_are_separated_from_cumulative():
     base.periods = {f"2025Q{q}": {"net_profit": value} for q, value in ((1, 10.0), (2, 25.0), (4, 60.0))}
     values = quarterly(market.history(5), "net_profit")
     assert values == [(Period(2025, 1), 10.0), (Period(2025, 2), 15.0)]  # III chorak yo'q, IV chorakni ajratib bo'lmaydi
+
+
+@pytest.mark.parametrize("now, before, expected", [
+    ((0.1, 0.05, 8), (0.2, 0.05, 8), "margin"), ((0.1, 0.05, 8), (0.1, 0.05, 4), "leverage"),
+    ((-0.1, 0.05, 8), (0.2, 0.05, 8), "margin"), ((-0.1, -0.05, 8), (-0.2, 0.05, 8), "turnover"), ((0.1, 0.05, -8), (0.1, 0.05, 8), "leverage"),
+])
+def test_roe_driver_handles_sign_changes(now, before, expected):
+    """"Madad Invest Bank" holati: operatsion daromad manfiydan musbatga o'tgan."""
+    from openinfo.analysis import DuPont
+    from openinfo.narrative import _driver
+    assert _driver(DuPont(*now), DuPont(*before)) == expected

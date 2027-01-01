@@ -2,7 +2,14 @@
 
 [openinfo.uz](https://openinfo.uz) saytida e'lon qilingan hisobotlar asosida bitta tashkilotni tahlil qiladigan veb-ilova: natijalar, balans, bozordagi o'rin, signallar va matnli xulosa. O'zbek, rus va ingliz tillarida ishlaydi. Ma'lumotlar bazasi kerak emas.
 
-**Ishlab turgan ilova:** https://moliyaviy-tahlil.streamlit.app/
+| | HTML sayt | Streamlit ilovasi |
+|---|---|---|
+| **Manzil** | https://sunattagayev-cloud.github.io/openinfo_data_analisys/ | https://moliyaviy-tahlil.streamlit.app/ |
+| **Ochilishi** | darhol, istalgan brauzerda | birinchi ochilishda kutish mumkin |
+| **Ma'lumot** | haftada bir yangilanadi | openinfo.uz'dan o'sha zahoti olinadi |
+| **Qo'shimcha** | bitta faylda yuklab olish, chop etish | Excel, hisobotning barcha satrlari |
+
+Hisob-kitob kodi bitta, shuning uchun raqam va matnlar ikkalasida bir xil.
 
 ![Dashboard](docs/dashboard.png)
 
@@ -57,6 +64,22 @@ O'rin va mediana uchun barcha tashkilotlarning raqamlari kerak. Ularni har safar
 
 Qo'lda yangilash: GitHub'da **Actions → Bozor bazasi → Run workflow**.
 
+## HTML sayt
+
+`.github/workflows/site.yml` barcha tashkilotlar tahlilini uch tilda oldindan hisoblab, GitHub Pages'ga joylaydi. U kod o'zgarganda va har safar "Bozor bazasi" jarayoni tugaganda ishlaydi. Serverda hech narsa ishlamaydi: sahifa tayyor fayllardan o'qiydi, tashqi kutubxonasi yo'q.
+
+Har bir tashkilot uchun oxirgi 5 yillik va 8 choraklik hisobot saqlanadi (`tools/site_build.py` dagi `KEEP`).
+
+**HTML faylni yuklab olish** tugmasi tahlilni bitta `.html` faylga joylaydi: uni xat bilan yuborish va internetsiz ochish mumkin.
+
+Saytni kompyuterda yig'ish:
+
+```bash
+git fetch origin market-data && mkdir -p raw && git archive FETCH_HEAD | tar -x -C raw
+python -m tools.site_build --raw raw --out public
+python -m http.server --directory public
+```
+
 ## Xatolar qanday tuzatiladi
 
 Har bir hisobot shaklida ichki tengliklar bor (masalan, sof kredit = brutto kredit − zaxira; jami aktivlar = satrlar yig'indisi). `openinfo/repair.py` shu tengliklarga tayanadi va raqamni faqat yagona izoh topilganda o'zgartiradi:
@@ -91,8 +114,10 @@ Sof foyda satri taxmin asosida almashtirilmaydi. Tushuntirib bo'lmagan nomuvofiq
 | `openinfo/signals.py` | Signal qoidalari |
 | `openinfo/narrative.py` | Matnli tahlil |
 | `openinfo/i18n.py`, `locales/` | Uch tildagi matnlar, raqam va davr formatlari |
+| `openinfo/view.py` | Tahlilni yig'ish: ikkala variant uchun umumiy |
+| `web/` | HTML sayt: grafiklar, sahifa, uslub va skript |
 | `ui/` | Grafiklar, jadvallar, ranglar, Excel; logotip `ui/assets/` papkasida |
-| `tools/` | Bozor bazasini yig'ish va jamlash |
+| `tools/` | Bozor bazasini yig'ish va jamlash, HTML saytni yig'ish |
 | `tests/` | Testlar, mock API va haqiqiy xatoli hisobotlar namunasi |
 
 Tez-tez o'zgartiriladigan joylar:

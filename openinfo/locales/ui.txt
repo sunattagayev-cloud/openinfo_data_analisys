@@ -137,3 +137,20 @@ verdict.watch | O'rtacha | Средне | Fair
 verdict.risk | E'tibor talab | Требует внимания | Needs attention
 foot.ratios | Baho umumiy amaliyotdagi mo'ljallarga asoslangan, rasmiy me'yor emas. f.p. = foiz punkti. | Оценка основана на общепринятых ориентирах, это не официальный норматив. п.п. = процентный пункт. | Verdicts use common rules of thumb, not official requirements. pp = percentage points.
 foot.source | Manba: {links}. Tashkilotning o'zi openinfo.uz saytida e'lon qilgan hisobotlar. Tahlil axborot uchun, investitsiya tavsiyasi emas. | Источник: {links}. Отчеты опубликованы самой организацией на openinfo.uz. Анализ носит информационный характер и не является инвестиционной рекомендацией. | Source: {links}. Reports were published by the company itself on openinfo.uz. This analysis is for information only and is not investment advice.
+# HTML sayt
+web.search | Nomi, tiker yoki STIR bo'yicha qidirish | Поиск по названию, тикеру или ИНН | Search by name, ticker or tax ID
+web.choose | Tahlilni ko'rish uchun tashkilotni tanlang. Summalar har bir tashkilotning oxirgi hisobotidan olingan. | Выберите организацию, чтобы увидеть анализ. Суммы взяты из последнего отчета каждой организации. | Choose a company to see its analysis. Amounts come from each company's latest report.
+web.all | Barcha tashkilotlar | Все организации | All companies
+web.name | Tashkilot | Организация | Company
+web.last | Oxirgi hisobot | Последний отчет | Latest report
+web.updated | Ma'lumotlar {date} holatiga. | Данные по состоянию на {date}. | Data as of {date}.
+web.print | Chop etish yoki PDF | Печать или PDF | Print or PDF
+web.download | HTML faylni yuklab olish | Скачать HTML-файл | Download HTML file
+web.app | Kengaytirilgan ilova: Excel va hisobotning barcha satrlari | Расширенное приложение: Excel и все строки отчета | Extended app: Excel and every report line
+web.loading | Yuklanmoqda... | Загрузка... | Loading...
+web.failed | Ma'lumotni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring. | Не удалось загрузить данные. Проверьте интернет и попробуйте еще раз. | Could not load the data. Check your connection and try again.
+web.missing | Bu tashkilot topilmadi. Ro'yxatdan tanlang. | Организация не найдена. Выберите из списка. | This company was not found. Please choose from the list.
+web.retry | Qayta urinish | Повторить | Try again
+web.offline | Bu faylda bitta tashkilot tahlili saqlangan. Boshqalarini saytda ko'ring: | В этом файле сохранен анализ одной организации. Остальные смотрите на сайте: | This file holds the analysis of one company. See the others on the site:
+web.other_version | Tezkor HTML variant | Быстрая HTML-версия | Fast HTML version
+web.get_file | HTML yuklab olish | Скачать HTML | Download HTML

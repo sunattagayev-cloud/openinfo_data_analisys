@@ -21,6 +21,18 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
 
+  # HTML saytni Chrome, Firefox va Safari dvigatelida (WebKit) ochib ko'rish.
+  browsers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pytest playwright
+      - run: playwright install --with-deps chromium firefox webkit
+      - run: python -m tests.browser_check
+
   # Faqat qo'lda ishga tushiriladi: haqiqiy openinfo.uz API'ga 40 ga yaqin so'rov yuboradi.
   live:
     if: github.event_name == 'workflow_dispatch'

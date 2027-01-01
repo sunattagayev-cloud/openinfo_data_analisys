@@ -53,13 +53,12 @@ def test_source_of_the_analysis_is_shown_at_the_top(app, language, text):
 
 
 @pytest.mark.parametrize("dark, grey", [(False, "#575756"), (True, "#d6d6d5")])
-def test_logo_fits_the_theme(monkeypatch, dark, grey):
+def test_logo_fits_the_theme(dark, grey):
     from base64 import b64decode
 
-    from ui import theme
-    monkeypatch.setattr(theme, "is_dark", lambda: dark)
-    svg = b64decode(theme.logo().split("base64,")[1].split('"')[0]).decode()
-    assert grey in svg and "#1d71b8" in svg and Path(theme.ICON).exists()
+    from ui.palette import ICON, logo
+    svg = b64decode(logo(dark).split("base64,")[1].split('"')[0]).decode()
+    assert grey in svg and "#1d71b8" in svg and Path(ICON).exists()
 
 
 @pytest.mark.parametrize("sector, name", [("bank", "NAMUNA BANK"), ("jsc", "metkombinat"), ("insurance", "ASIA INSURANCE"), ("microfinance", "AGAT CREDIT")])
@@ -79,6 +78,15 @@ def test_link_restores_the_same_view(app):
     assert clean(app)
     assert [h.value for h in app.header] == ["Results", "Ratios"]
     assert app.session_state["years"] == 2 and app.session_state["org-bank"].short_name == "Asakabank"
+
+
+def test_html_version_opens_the_same_report(app):
+    app.run()
+    choose(app, "NAMUNA BANK")
+    assert clean(app)
+    link = next(block.proto.body for block in app.get("html") if "github.io" in block.proto.body)
+    assert "org=999999999" in link and "period=" in link
+    assert [b.proto.label for b in app.get("download_button")] == ["Excelga yuklash", "HTML yuklab olish"]
 
 
 def test_choices_are_written_to_the_link(app):
