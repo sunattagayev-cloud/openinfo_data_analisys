@@ -175,6 +175,8 @@ def build_statement(sheet: Sheet, period: Period, *, organization: dict | None =
         source = balance.values if line.kind == "stock" else income.values
         if any(source.values()):
             metrics[line.key] = sum(source.get(code) or 0.0 for code in line.code.split("+"))
+    if not metrics.get("equity"):  # aynan nol kapital bo'lmaydi: qator to'ldirilmagan
+        metrics.pop("equity", None)
     return Statement(
         form=form, kind=sheet.kind, period=period, metrics=metrics, sheet=sheet, organization=organization or {},
         fixes=[*balance.fixes, *income.fixes],

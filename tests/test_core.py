@@ -144,6 +144,11 @@ def test_partial_balance_is_restored_or_hidden():
 
 # --- Katalog va mijoz ---
 
+@pytest.mark.parametrize("raw, shown", [("UZMK, UZMKP", "UZMK, UZMKP"), ("-", ""), ("мавжуд эмас", ""), (None, "")])
+def test_ticker_placeholders_are_hidden(raw, shown):
+    assert catalog.ticker_name(raw) == shown
+
+
 class FakeClient:
     def list_reports(self, endpoint, search=None, max_pages=1):
         return [samples.list_row(r) for r in DB[endpoint.path] if not search or search in str(samples.list_row(r)).lower()]

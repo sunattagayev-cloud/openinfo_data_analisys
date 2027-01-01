@@ -29,6 +29,7 @@ PROTECTED = {"bank": "292", "microfinance": "1200", "jsc": "270", "insurance": "
 TAX_LINES = {"bank": ("287", "288", "289"), "microfinance": ("900", "1000", "1100"), "jsc": ("240", "250", "270"),
              "insurance": ("290", "300", "320")}
 # Nol bo'lishi mumkin bo'lmagan qator: ustav kapitali.
+EQUITY = {"bank": "233", "microfinance": "360", "jsc": "480", "insurance": "570"}
 REQUIRED = {"bank": "223", "microfinance": "310", "jsc": "410", "insurance": "500"}
 
 
@@ -81,6 +82,8 @@ def repair(values: dict[str, float], form: str, section: str) -> Repaired:
         _fix_shift(result, form, section, rules)
         _fix_missing_totals(result, section, rules)
         _fix_missing_parts(result, form, section, rules)
+    if section == "balance":
+        _fill_equity(result, form, rules)
     result.broken = [rule for rule in rules if not rule.soft and rule.holds(result.values) is False]
     return result
 
@@ -177,9 +180,13 @@ def _fix_groups(result: Repaired, form: str) -> None:
     for code, _ in total_rule.terms:  # jami summa pastki qatorga ham ko'chirib qo'yilgan
         if result.get(code) and result.get(code) == result.get(rules.total):
             result.set("extra", "balance", code, 0.0)
+    repeated = set()
     for group in rules.groups:
         _unshift_group(result, group)
-    options = [_candidates(result, g) for g in rules.groups]
+        if _drop_repeated(result, group):
+            repeated.add(group.net)
+    # Takror olib tashlangach brutto, zaxira va sof summa bir-birini tasdiqlaydi: boshqa variant qidirilmaydi.
+    options = [[result.get(g.net)] if g.net in repeated and result.get(g.net) else _candidates(result, g) for g in rules.groups]
     # Balans jamisiga eng yaqin variant tanlanadi; ishonchliligi pastroq har bir qadam 0,3% tafovutga teng "jarima" oladi.
     def cost(combination: tuple[int, ...]) -> float:
         nets = {g.net: options[i][k] for i, (g, k) in enumerate(zip(rules.groups, combination))}
@@ -212,6 +219,18 @@ def _unshift_group(result: Repaired, group: NetGroup) -> None:
     if gross and second and third and close(gross, second + third, 1e-5):
         result.set("shift", "balance", group.net, third)
         result.values[group.gross[1]], result.values[group.reserve] = 0.0, second
+
+
+def _drop_repeated(result: Repaired, group: NetGroup) -> bool:
+    """Kredit summasi lizing qatorida ham takrorlangan: 192 = 193, sof summa esa bittasidan kelib chiqadi."""
+    if len(group.gross) != 2:
+        return False
+    first, second = (result.get(c) for c in group.gross)
+    net = result.get(group.net) or result.get(group.header)
+    found = bool(first and net and close(first, second, 1e-6) and close(net, first - result.get(group.reserve), 1e-4))
+    if found:
+        result.set("extra", "balance", group.gross[1], 0.0)
+    return found
 
 
 def _complete_group(result: Repaired, group: NetGroup) -> None:
@@ -267,6 +286,20 @@ def _anchor_to_net_profit(result: Repaired, form: str, rules: tuple[Identity, ..
         value = rule.solve(before_tax, result.values)
         if value:
             result.set("missing", "income", before_tax, value)
+
+
+def _fill_equity(result: Repaired, form: str, rules: tuple[Identity, ...]) -> None:
+    """Bo'sh qolgan kapital: o'z qismlari yig'indisi, ular ham bo'sh bo'lsa - passiv minus majburiyatlar."""
+    code = EQUITY[form]
+    if result.get(code):
+        return
+    own = next(r for r in rules if r.result == code)
+    parent = next(r for r in rules if code in dict(r.terms))
+    value = own.expected(result.values)
+    if not value and result.get(parent.result) and any(result.get(c) for c, _ in parent.terms):
+        value = parent.solve(code, result.values)
+    if abs(value) > 2:
+        result.set("missing", "balance", code, value)
 
 
 def _fix_aliases(result: Repaired, form: str, section: str, rules: tuple[Identity, ...]) -> None:

@@ -4,6 +4,7 @@ from __future__ import annotations
 from html import escape
 
 from openinfo.analysis import COST_KEYS, NEUTRAL_KEYS, RATIOS, change, dupont, layout, metric, ratio_of
+from openinfo.catalog import ticker_name
 from openinfo.i18n import DASH, Translator, is_flat, signed
 from openinfo.market import Position
 from openinfo.parser import Statement
@@ -19,7 +20,7 @@ def organization_header(statement: Statement, name: str, inn: str, t: Translator
     detail = org.get("detailinfo") or {}
     director = (detail.get("director_name") or "-").strip()
     inn = str(org.get("inn") or inn or "")
-    meta = [t("head.inn", inn=inn) if inn else "", org.get("exchange_ticket_name") or "",
+    meta = [t("head.inn", inn=inn) if inn else "", ticker_name(org.get("exchange_ticket_name")),
             t("head.director", name=director) if director != "-" else "", org.get("location") or ""]
     text = " · ".join(escape(str(m)) for m in meta if m and m != "-")
     return f'<p class="org-title">{escape(org.get("full_name_text") or name)}</p><p class="org-meta">{text}</p>'

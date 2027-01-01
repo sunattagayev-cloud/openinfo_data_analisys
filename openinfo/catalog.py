@@ -112,14 +112,19 @@ def _organizations(rows: list[dict]) -> list[Organization]:
         if not isinstance(org_id, int) or org_id in found:
             continue
         name = _clean(row.get("organization_name"))
-        ticker = _clean(row.get("organization_ticket_name"))
         found[org_id] = Organization(
             id=org_id, inn=str(row.get("organization_inn") or ""), name=name,
             short_name=_clean(row.get("organization_short_name")) or name,
-            ticker=ticker if re.fullmatch(r"[A-Z0-9,; ]{3,}", ticker) else "",
+            ticker=ticker_name(row.get("organization_ticket_name")),
             branch=branch_code(row.get("organization_okonh")),
         )
     return sorted(found.values(), key=lambda o: re.sub(r"[^\w ]", "", o.short_name).strip().lower())
+
+
+def ticker_name(value) -> str:
+    """Tiker o'rnida "-" yoki "мавжуд эмас" kabi yozuvlar ham uchraydi: ular ko'rsatilmaydi."""
+    text = _clean(value)
+    return text if re.fullmatch(r"[A-Z0-9,; ]{3,}", text) else ""
 
 
 def _clean(value) -> str:

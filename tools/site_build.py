@@ -21,7 +21,7 @@ from html import escape
 from pathlib import Path
 
 from openinfo.analysis import metric
-from openinfo.catalog import ReportRef, branch_code, is_microfinance, one_per_period, report_ref
+from openinfo.catalog import ReportRef, branch_code, is_microfinance, one_per_period, report_ref, ticker_name
 from openinfo.config import ENDPOINTS, SECTORS
 from openinfo.i18n import LANGUAGES, Translator
 from openinfo.market import Market, load_market
@@ -111,7 +111,7 @@ def build_org(org: Org, market: Market | None, out: Path) -> dict | None:
     for code, items in pages.items():
         (out / f"{org.key}.{code}.bin").write_bytes(pack(organization_bundle(org.sector, org.key, org.name, org.short, items)))
     latest = found[0].current
-    return {"key": org.key, "name": org.short, "ticker": org.info["ticker"] or "", "inn": str(org.info["inn"] or ""), "period": latest.period,
+    return {"key": org.key, "name": org.short, "ticker": ticker_name(org.info["ticker"]), "inn": str(org.info["inn"] or ""), "period": latest.period,
             "assets": metric(latest, "total_assets"), "profit": latest.get("net_profit"), "equity": latest.get("equity"), "pages": len(found)}
 
 

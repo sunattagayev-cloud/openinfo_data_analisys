@@ -115,6 +115,6 @@ def _handle_partial(statement: Statement, history: dict[Period, Statement], mark
         return replace(statement, metrics=metrics, fixes=[fix, *kept_fixes], broken=broken), None
     near = [s.get("total_assets") for p, s in history.items()
             if p != statement.period and abs((p.end - statement.period.end).days) < 200 and (s.get("total_assets") or 0) > assets]
-    metrics = {k: v for k, v in statement.metrics.items() if k not in stock or k in CAPITAL_KEYS}
+    metrics = {k: v for k, v in statement.metrics.items() if k not in stock or k in CAPITAL_KEYS and v}
     return replace(statement, metrics=metrics, fixes=kept_fixes, broken=broken), Notice(
         "warn.partial", {"period": statement.period, "now": assets, "near": median(near) if near else assets})

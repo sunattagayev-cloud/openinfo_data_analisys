@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import pytest
 
+from openinfo.analysis import metric
 from openinfo.history import normalize_units, partial_balances, restore_partial
 from openinfo.parser import build_statement, read_sheet
 from openinfo.periods import Period
@@ -35,6 +36,26 @@ def test_neighbour_row_is_cleared():
     """O'zIQMK: oldi-sotdi summasi investitsiyalar qatorida ham takrorlangan."""
     s = real(1266)
     assert s.get("trading") > 9e8 and s.get("investments") < 2e6
+
+
+@pytest.mark.parametrize("report_id", [1174, 1225])
+def test_loans_repeated_in_leasing_line_are_counted_once(report_id):
+    """Turonbank: kredit summasi lizing qatoriga ham yozilgan, portfel aktivlardan katta chiqib qolardi."""
+    s = real(report_id)
+    assert ("extra", "193") in kinds(s)
+    assert metric(s, "loans_gross_total") == s.get("gross_loans") < s.get("total_assets")
+    assert s.get("net_loans") == pytest.approx(s.get("gross_loans") - s.get("loan_reserve"))
+
+
+def test_real_leasing_is_kept():
+    s = real(983)  # Hayot Bank: kredit va lizing alohida
+    assert metric(s, "loans_gross_total") == 45801381 + 95073233
+
+
+def test_empty_equity_is_calculated_or_unknown_but_never_zero():
+    restored = next(s for s in real_of("Rishton") if s.period == Period(2024, 3))
+    assert restored.get("equity") == pytest.approx(restored.get("total_assets") - restored.get("total_liabilities"))
+    assert real(1304).get("equity") is None  # Turonbank: passiv tomoni to'ldirilmagan
 
 
 @pytest.mark.parametrize("section, code", [("balance", "195"), ("balance", "221"), ("balance", "208"), ("income", "259"), ("income", "287")])
