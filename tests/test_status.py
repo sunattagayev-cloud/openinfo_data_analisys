@@ -24,6 +24,13 @@ def test_closed_list_is_valid():
     assert not status.is_closed("207246047")  # Madad Invest Bank: Markaziy bank ro'yxatida bor
 
 
+def test_company_of_another_kind_is_left_out_of_banks():
+    umrc = status.find_closed("UMRC SPV")
+    assert umrc.inn == "312024342" and umrc.date is None
+    assert "Banklar" in umrc.note(Translator("uz")) and "litsenziya" not in umrc.note(Translator("uz"))
+    assert "312024342" not in {m.inn for m in load_market("bank").members.values()}
+
+
 def test_every_closed_company_was_in_the_data():
     """STIR xato yozilsa, tashkilot chiqib ketmaydi: har bir satr jamlanmadagi tashkilotga mos kelishi kerak."""
     known = {m["inn"] for sector in SECTORS for m in json.loads((DATA / f"{sector}.json").read_text(encoding="utf-8"))["members"]}

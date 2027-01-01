@@ -1,7 +1,8 @@
-"""Faoliyati tugatilgan tashkilotlar tahlilga kiritilmaydi: na ro'yxatga, na bozor o'rni, ulush va medianaga.
+"""Ayrim tashkilotlar tahlilga kiritilmaydi: na ro'yxatga, na bozor o'rni, ulush va medianaga.
 
-1. Litsenziyasi chaqirib olinganlar `data/closed.csv` da: STIR, sana va rasmiy manba. Yangi satr qo'shilsa,
-   ikkala variantda ham hisobga olinadi (jamlanmani qayta yig'ish shart emas).
+1. `data/closed.csv` dagilar: litsenziyasi chaqirib olinganlar (sanasi bilan) va openinfo.uz da shu bo'limda turgani bilan
+   aslida u sohaga kirmaydiganlar (sanasi bo'sh, masalan bank bo'lmagan "UMRC SPV"). Yangi satr qo'shilsa, ikkala
+   variantda ham hisobga olinadi (jamlanmani qayta yig'ish shart emas).
 2. Litsenziyali sohalarda uzoq vaqt hisobot bermayotganlar ham chiqariladi: amaldagi bank yoki sug'urtalovchi
    har chorakda hisobot topshiradi. Aksiyadorlik jamiyatlariga bu qoida qo'llanmaydi, ularga litsenziya kerak emas.
 """
@@ -28,10 +29,12 @@ class Closed:
     inn: str
     name: str
     sector: str
-    date: date
+    date: date | None  # bo'sh bo'lsa: litsenziya emas, soha mos kelmaydi
     source: str
 
     def note(self, t: Translator) -> str:
+        if self.date is None:
+            return t("pick.other_sector", name=self.name, sector=t("sector." + self.sector))
         return t("pick.closed", name=self.name, date=self.date.strftime("%d.%m.%Y"))
 
 
@@ -48,7 +51,7 @@ def stamp() -> float:
 def _read(modified: float) -> dict[str, Closed]:
     with FILE.open(encoding="utf-8-sig", newline="") as file:
         rows = [{key: (value or "").strip() for key, value in row.items() if key} for row in csv.DictReader(file)]
-    return {r["stir"]: Closed(r["stir"], r["nomi"], r["soha"], date.fromisoformat(r["sana"]), r["manba"]) for r in rows if r["stir"]}
+    return {r["stir"]: Closed(r["stir"], r["nomi"], r["soha"], date.fromisoformat(r["sana"]) if r["sana"] else None, r["manba"]) for r in rows if r["stir"]}
 
 
 def is_closed(inn) -> bool:
