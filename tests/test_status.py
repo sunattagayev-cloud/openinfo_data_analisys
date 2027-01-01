@@ -28,7 +28,8 @@ def test_company_of_another_kind_is_left_out_of_banks():
     umrc = status.find_closed("UMRC SPV")
     assert umrc.inn == "312024342" and umrc.date is None
     assert "Banklar" in umrc.note(Translator("uz")) and "litsenziya" not in umrc.note(Translator("uz"))
-    assert "312024342" not in {m.inn for m in load_market("bank").members.values()}
+    assert status.find_closed("O'zIQMK").inn == "306834286"
+    assert not {"312024342", "306834286"} & {m.inn for m in load_market("bank").members.values()}
 
 
 def test_every_closed_company_was_in_the_data():

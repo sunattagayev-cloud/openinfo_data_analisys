@@ -86,7 +86,7 @@ python -m http.server --directory public
 
 Litsenziyasi chaqirib olingan banklar va sug'urtalovchilar tahlilga kiritilmaydi: ular ro'yxatda ham, bozor o'rni, ulushi va medianasida ham yo'q. Ro'yxat `data/closed.csv` faylida: STIR, nomi, sohasi, sanasi va rasmiy manba. Yangi satr qo'shilsa, ikkala variant ham o'zi yangilanadi.
 
-openinfo.uz bank bo'limida turgan, lekin bank bo'lmagan tashkilotlar ham shu faylda (masalan, "UMRC SPV"). Ularning sanasi bo'sh qoldiriladi.
+openinfo.uz bank bo'limida turgan, lekin bank bo'lmagan tashkilotlar ham shu faylda ("UMRC SPV" va "O'zIQMK"). Ularning sanasi bo'sh qoldiriladi.
 
 Bundan tashqari, bank, sug'urta va mikromoliya sohalarida 6 chorakdan ortiq hisobot bermagan tashkilot ham ro'yxatga tushmaydi (`openinfo/status.py`). Aksiyadorlik jamiyatlariga bu qoida qo'llanmaydi.
 
