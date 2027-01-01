@@ -20,6 +20,7 @@ from datetime import date
 from html import escape
 from pathlib import Path
 
+from openinfo import status
 from openinfo.analysis import metric, ratio_of
 from openinfo.catalog import ReportRef, branch_code, is_microfinance, one_per_period, report_ref, ticker_name
 from openinfo.config import ENDPOINTS, SECTORS
@@ -89,6 +90,13 @@ def collect(raw: Path, sector: str) -> list[Org]:
         org.key = inn if inn and inn not in taken else f"id{org_id}"
         taken.add(org.key)
     return list(found.values())
+
+
+def operating(raw: Path, sector: str) -> list[Org]:
+    """Saytga chiqadigan tashkilotlar: litsenziyasi chaqirib olingan va hisobot berishni to'xtatganlarsiz."""
+    found = [org for org in collect(raw, sector) if not status.is_closed(org.info["inn"])]
+    silent = status.silent(sector, {org.info["id"]: refs[0].period for org in found if (refs := org.refs())})
+    return [org for org in found if org.info["id"] not in silent]
 
 
 def all_series(org: Org, market: Market | None) -> Iterator[Series]:
@@ -182,7 +190,7 @@ def build_site(raw: Path, out: Path, only: set[str] | None = None, workers: int 
         market, folder = load_market(sector), out / "data" / sector
         folder.mkdir(parents=True)
         updated = max(updated, market.updated if market else "")
-        _jobs.extend((org, market, folder) for org in collect(raw, sector) if not only or org.key in only)
+        _jobs.extend((org, market, folder) for org in operating(raw, sector) if not only or org.key in only)
     if workers > 1:
         with multiprocessing.get_context("fork").Pool(workers) as pool:
             results = pool.map(_run, range(len(_jobs)), chunksize=4)
@@ -200,7 +208,7 @@ def build_site(raw: Path, out: Path, only: set[str] | None = None, workers: int 
         t = Translator(code)
         home = {"counts": {s: len(rows) for s, rows in listed.items()}, "updated": t("web.updated", date=day),
                 "tables": {s: list_table(rows, t) for s, rows in listed.items()}, "maps": {s: market_map(rows, t) for s, rows in listed.items()},
-                "legend": map_legend(t)}
+                "legend": map_legend(t), "closed": {inn: c.note(t) for inn, c in status.closed().items()}}
         (out / "data" / f"home.{code}.bin").write_bytes(pack(home))
     (out / "index.html").write_text(shell(), encoding="utf-8")
     (out / ".nojekyll").touch()

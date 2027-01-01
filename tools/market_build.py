@@ -70,7 +70,7 @@ def build(raw: Path, sector: str) -> tuple[dict, Counter]:
             periods[period_key(statement.period)] = _compact(statement)
         org = member["org"]
         rows.append({"id": org_id, "name": _clean(org["name"]), "short": _clean(org["short"]) or _clean(org["name"]),
-                     "ticker": _clean(org["ticker"]), "branch": branch_code(org.get("okonh")),
+                     "ticker": _clean(org["ticker"]), "branch": branch_code(org.get("okonh")), "inn": str(org["inn"] or ""),
                      "periods": periods, **({"flags": {period_key(p): f for p, f in flags.items()}} if flags else {})})
     rows.sort(key=lambda r: r["id"])
     return {"updated": date.today().isoformat(), "members": rows}, stats

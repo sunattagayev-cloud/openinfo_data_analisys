@@ -5,7 +5,7 @@ name: HTML sayt
 on:
   push:
     branches: [main]
-    paths: ["openinfo/**", "ui/**", "web/**", "tools/**", "data/market/**", ".github/workflows/site.yml"]
+    paths: ["openinfo/**", "ui/**", "web/**", "tools/**", "data/**", ".github/workflows/site.yml"]
   workflow_run:
     workflows: ["Bozor bazasi"]
     types: [completed]

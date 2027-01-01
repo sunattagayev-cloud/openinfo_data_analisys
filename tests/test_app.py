@@ -155,3 +155,11 @@ def test_excel_export_has_all_sheets(language):
     book = load_workbook(BytesIO(to_excel(series, build_narrative(series, place, t), build_signals(series, place, t), place, "Namuna", t)))
     assert len(book.sheetnames) == 6
     assert [c.value for c in book.worksheets[1][1]][2:4] == [t.period(Period(2024)), t.period(Period(2025))]
+
+
+def test_closed_company_is_explained_not_shown(app):
+    app.query_params["org"] = "310454165"  # Yangi bank: litsenziyasi 15.01.2026 da chaqirib olingan
+    app.run()
+    assert clean(app) and any("15.01.2026" in i.value for i in app.info)
+    app.text_input[0].set_value("Yevroosiyo").run()
+    assert clean(app) and any("27.08.2025" in c.value for c in app.caption)

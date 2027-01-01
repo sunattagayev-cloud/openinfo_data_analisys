@@ -194,3 +194,18 @@ def test_ratio_change_equals_the_difference_on_screen(site):
                 assert round(number(now) - number(before), 2) == pytest.approx(number(change), abs=1e-9), (path.name, page["key"], cells)
                 checked += 1
     assert checked > 150
+
+
+def test_closed_companies_are_left_out(tmp_path):
+    """Litsenziyasi yo'q tashkilot sahifasi yaratilmaydi, izlaganda esa sababi aytiladi."""
+    bank = next(r for r in REAL if r["org"]["inn"] == 201055108)
+    raw = write_raw(tmp_path / "raw")
+    closed = {**bank, "org": {**bank["org"], "id": 938, "inn": 310454165, "name": "YANGI BANK", "short": "YANGI BANK"}}
+    records = [*(r for r in REAL if r["endpoint"] == bank["endpoint"]), closed]
+    lines = "".join(json.dumps({k: v for k, v in r.items() if k != "endpoint"}) + "\n" for r in records)
+    (raw / f"{bank['endpoint']}.jsonl.gz").write_bytes(gzip.compress(lines.encode()))
+    build_site(raw, tmp_path / "public")
+    home = read(tmp_path / "public" / "data" / "home.uz.bin")
+    assert "YANGI BANK" not in home["tables"]["bank"] and "201055108" in home["tables"]["bank"]
+    assert not (tmp_path / "public" / "data" / "bank" / "310454165.uz.bin").exists()
+    assert "15.01.2026" in home["closed"]["310454165"]

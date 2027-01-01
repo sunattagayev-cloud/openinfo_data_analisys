@@ -10,6 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 from statistics import median
 
+from . import status
 from .analysis import layout, metric, ratio_of
 from .parser import Sheet, Statement
 from .periods import Period
@@ -38,6 +39,7 @@ class Member:
     branch: str  # OKONX bo'yicha tarmoq kodi (faqat AJ)
     periods: dict[str, dict[str, float]] = field(default_factory=dict)
     flags: dict[str, str] = field(default_factory=dict)  # davr -> "partial" | "restored" (history.py)
+    inn: str = ""
 
     def statement(self, period: Period, form: str) -> Statement | None:
         metrics = self.periods.get(period_key(period))
@@ -67,23 +69,25 @@ class Market:
 
 
 def load_market(sector: str, folder: Path = DATA) -> Market | None:
+    """Faylda hamma tashkilot turadi, litsenziyasi chaqirib olinganlar shu yerda chiqarib tashlanadi."""
     path = folder / f"{sector}.json"
     if not path.exists():
         return None
     data = json.loads(path.read_text(encoding="utf-8"))
-    return Market(sector, data["updated"], {m["id"]: Member(m["id"], m["name"], m["short"], m["ticker"], m["branch"], m["periods"], m.get("flags", {}))
-                                           for m in data["members"]})
+    return Market(sector, data["updated"], {m["id"]: Member(m["id"], m["name"], m["short"], m["ticker"], m["branch"], m["periods"],
+                                                           m.get("flags", {}), m.get("inn", ""))
+                                           for m in data["members"] if not status.is_closed(m.get("inn"))})
 
 
 @lru_cache(maxsize=8)
-def _loaded(sector: str, modified: float) -> Market | None:
+def _loaded(sector: str, modified: tuple[float, float]) -> Market | None:
     return load_market(sector)
 
 
 def shared_market(sector: str) -> Market | None:
     """Xotirada saqlanadigan jamlanma: fayl yangilansa yoki modul qayta yuklansa, qaytadan o'qiladi."""
     path = DATA / f"{sector}.json"
-    return _loaded(sector, path.stat().st_mtime) if path.exists() else None
+    return _loaded(sector, (path.stat().st_mtime, status.stamp())) if path.exists() else None
 
 
 # --- O'rin va ulush ---------------------------------------------------------------

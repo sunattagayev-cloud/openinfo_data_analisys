@@ -82,6 +82,12 @@ python -m tools.site_build --raw raw --out public
 python -m http.server --directory public
 ```
 
+## Faoliyati tugatilgan tashkilotlar
+
+Litsenziyasi chaqirib olingan banklar va sug'urtalovchilar tahlilga kiritilmaydi: ular ro'yxatda ham, bozor o'rni, ulushi va medianasida ham yo'q. Ro'yxat `data/closed.csv` faylida: STIR, nomi, sohasi, sanasi va rasmiy manba. Yangi satr qo'shilsa, ikkala variant ham o'zi yangilanadi.
+
+Bundan tashqari, bank, sug'urta va mikromoliya sohalarida 6 chorakdan ortiq hisobot bermagan tashkilot ham ro'yxatga tushmaydi (`openinfo/status.py`). Aksiyadorlik jamiyatlariga bu qoida qo'llanmaydi.
+
 ## Xatolar qanday tuzatiladi
 
 Har bir hisobot shaklida ichki tengliklar bor (masalan, sof kredit = brutto kredit − zaxira; jami aktivlar = satrlar yig'indisi). `openinfo/repair.py` shu tengliklarga tayanadi va raqamni faqat yagona izoh topilganda o'zgartiradi:

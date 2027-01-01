@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 
 import streamlit as st
 
+from openinfo import status
 from openinfo.catalog import Organization, ReportRef, find_reports, load_directory, search_organizations
 from openinfo.client import OpenInfoError, shared_client
 from openinfo.config import ENDPOINTS, SECTORS
@@ -43,7 +44,11 @@ def directory(sector: str) -> list[Organization]:
 
 @st.cache_data(ttl=HOUR, show_spinner=False)
 def search(sector: str, text: str) -> list[Organization]:
-    return search_organizations(shared_client(), sector, text)
+    found = search_organizations(shared_client(), sector, text)
+    if sector in status.LICENSED:  # u yerda faoliyat yuritayotganlarning hammasi ro'yxatda bor
+        known = {o.id for o in directory(sector)}
+        found = [o for o in found if o.id in known]
+    return found
 
 
 @st.cache_data(ttl=HOUR, show_spinner=False)
@@ -102,7 +107,8 @@ def choose_organization() -> tuple[str, Organization | None]:
     state.save("sector", sector, "bank")
     left, right = st.columns([4, 1.3], vertical_alignment="bottom")
     with right, st.popover(t("pick.not_listed"), width="stretch"):
-        query = st.text_input(t("pick.search"), key=f"query-{sector}", help=t("pick.search_help")).strip()
+        query = st.text_input(t("pick.search"), key=f"query-{sector}",
+                              help=t("pick.search_licensed" if sector in status.LICENSED else "pick.search_help")).strip()
     key = f"org-{sector}"
     with st.spinner(t("load.directory")):
         options = directory(sector)
@@ -117,7 +123,10 @@ def choose_organization() -> tuple[str, Organization | None]:
         known = chosen and any(o.id == chosen.id for o in found)
         chosen = chosen if known else found[0] if len(found) == 1 else None
     elif query:
-        right.caption(t("pick.nothing"))
+        gone = status.find_closed(query)
+        right.caption(gone.note(t) if gone else t("pick.nothing"))
+    if wanted and not chosen and (gone := status.find_closed(wanted)):
+        st.info(gone.note(t))
     if chosen:
         chosen = next((o for o in options if o.id == chosen.id), chosen)
     if chosen and chosen not in options:

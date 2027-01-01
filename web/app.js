@@ -139,7 +139,13 @@
       if (embed || state.org) await showReport(mine); else await showList(mine);
     } catch (error) {
       if (mine !== turn) return;
-      if (error.missing && state.org) { go({org: null, period: null}); await show(); view.prepend(message(t("web.missing"))); }
+      if (error.missing && state.org) {
+        const wanted = state.org;
+        go({org: null, period: null});
+        await show();
+        const {closed = {}} = await load(`home.${state.lang}`);
+        lead.prepend(message(closed[wanted] || t("web.missing")));
+      }
       else { console.error(error); screen = ""; fill([], [message(t("web.failed"), true)]); }
     } finally { clearTimeout(waiting); if (mine === turn) root.classList.remove("busy"); }
   };
@@ -169,6 +175,9 @@
       const words = plain(input.value).split(/\s+/).filter(Boolean), fit = new Set();
       rows.forEach((row, i) => { const fits = words.every((word) => names[i].includes(word)); row.hidden = !fits; if (fits) fit.add($("a", row).dataset.org); });
       empty.hidden = fit.size > 0;
+      // Litsenziyasi chaqirib olingan tashkilot qidirilsa, nega yo'qligi aytiladi.
+      const gone = words.join("").length > 3 && Object.entries(home.closed || {}).find((item) => words.every((word) => plain(item.join(" ")).includes(word)));
+      empty.textContent = gone ? gone[1] : t("pick.nothing");
       for (const tile of map.children) tile.classList.toggle("off", words.length > 0 && !fit.has(tile.dataset.org));
     };
     const paint = () => {

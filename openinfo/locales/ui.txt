@@ -25,6 +25,8 @@ pick.organization_hint | Nomi, tikeri yoki STIR ({count} ta tashkilot) | Наз�
 pick.not_listed | Ro'yxatda yo'qmi? | Нет в списке? | Not listed?
 pick.search | Nomi, STIR yoki tiker bo'yicha qidirish | Поиск по названию, ИНН или тикеру | Search by name, tax ID or ticker
 pick.search_help | Uzoq vaqtdan beri hisobot topshirmagan tashkilotlar ham topiladi. | Находит и те организации, которые давно не подавали отчеты. | Also finds companies that have not reported for a while.
+pick.search_licensed | Amaldagi litsenziyasi yo'q tashkilotlar tahlilga kiritilmagan. | Организации без действующей лицензии в анализ не включены. | Companies without a valid license are not included.
+pick.closed | {name}: litsenziyasi {date} dan amal qilmaydi, shuning uchun tahlilga kiritilmagan. | {name}: лицензия не действует с {date}, поэтому организация не включена в анализ. | {name}: its license has not been valid since {date}, so the company is not included.
 pick.nothing | Hech narsa topilmadi. | Ничего не найдено. | Nothing found.
 pick.kind | Hisobot turi | Вид отчета | Report type
 pick.annual | Yillik | Годовой | Annual

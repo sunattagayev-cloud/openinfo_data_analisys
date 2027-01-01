@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from . import status
 from .client import OpenInfoClient
 from .config import ENDPOINTS, SECTORS
 from .periods import Period, detect_period
@@ -49,12 +50,18 @@ def is_microfinance(name: str) -> bool:
 
 
 def load_directory(client: OpenInfoClient, sector_key: str) -> list[Organization]:
-    """Soha bo'yicha yaqinda hisobot topshirgan tashkilotlar."""
+    """Soha bo'yicha yaqinda hisobot topshirgan tashkilotlar. Faoliyati tugatilganlar kirmaydi (status.py)."""
     rows: list[dict] = []
+    latest: dict[int, Period] = {}
     for endpoint_key, pages in SECTORS[sector_key].directory:
-        found = client.list_reports(ENDPOINTS[endpoint_key], max_pages=pages)
-        rows.extend(_only_sector(found, sector_key, endpoint_key))
-    return _organizations(rows)
+        found = _only_sector(client.list_reports(ENDPOINTS[endpoint_key], max_pages=pages), sector_key, endpoint_key)
+        rows.extend(found)
+        for row in found:
+            period, org_id = detect_period(row, ENDPOINTS[endpoint_key].kind), row.get("organization")
+            if period and not status.is_closed(row.get("organization_inn")):
+                latest[org_id] = max(period, latest.get(org_id, period))
+    silent = status.silent(sector_key, latest)
+    return [org for org in _organizations(rows) if org.id not in silent]
 
 
 def search_organizations(client: OpenInfoClient, sector_key: str, text: str) -> list[Organization]:
@@ -109,7 +116,7 @@ def _organizations(rows: list[dict]) -> list[Organization]:
     found: dict[int, Organization] = {}
     for row in rows:
         org_id = row.get("organization")
-        if not isinstance(org_id, int) or org_id in found:
+        if not isinstance(org_id, int) or org_id in found or status.is_closed(row.get("organization_inn")):
             continue
         name = _clean(row.get("organization_name"))
         found[org_id] = Organization(

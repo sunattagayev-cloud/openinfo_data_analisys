@@ -69,6 +69,9 @@ def check_motion(browser, address: str) -> None:
             return [...document.querySelectorAll('.tile')].every((tile) => {const r = tile.getBoundingClientRect();
                 return r.width > 0 && r.left >= box.left - 1 && r.right <= box.right + 1 && r.bottom <= box.bottom + 1;});}"""
         until(page, inside)
+        page.get_by_role("searchbox").fill("yangi bank")
+        page.get_by_text("15.01.2026").wait_for()
+        page.get_by_role("searchbox").fill("")
         page.get_by_role("button", name="Aksiyadorlik").click()
         page.wait_for_timeout(1300)
         assert page.evaluate(inside)
@@ -86,6 +89,10 @@ def check_motion(browser, address: str) -> None:
         shown.append(page.locator(".kpi-value").all_inner_texts())
         page.go_back()
         page.wait_for_selector(".map .tile")
+        problems.clear()  # quyida yo'q fayl ataylab so'raladi (404)
+        page.goto(address + "?org=310454165")
+        page.get_by_text("15.01.2026").wait_for()
+        problems.clear()
         assert not problems, problems
         context.close()
     assert shown[0] == shown[1] and len(shown[0]) >= 6, shown
