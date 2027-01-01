@@ -5,7 +5,7 @@ from html import escape
 
 from openinfo.analysis import COST_KEYS, NEUTRAL_KEYS, RATIOS, change, dupont, layout, metric, ratio_of
 from openinfo.catalog import ticker_name
-from openinfo.i18n import DASH, Translator, is_flat, signed
+from openinfo.i18n import DASH, Translator, is_flat, ratio_diff, signed
 from openinfo.market import Position
 from openinfo.parser import Statement
 from openinfo.service import Series
@@ -26,10 +26,21 @@ def organization_header(statement: Statement, name: str, inn: str, t: Translator
     return f'<p class="org-title">{escape(org.get("full_name_text") or name)}</p><p class="org-meta">{text}</p>'
 
 
+def _versus(now: float, before: float | None) -> tuple[str, str]:
+    """Joriy va o'tgan qiymat uzunliklari (CSS) hamda ularning nisbati: HTML sayt shulardan chiziqcha va sanoqni chizadi."""
+    top = max(abs(now), abs(before or 0.0)) or 1.0
+    lengths = f"--now:{abs(now) / top * 100:.0f}%;--was:{abs(before or 0.0) / top * 100:.0f}%"
+    return lengths, f"{before / now:.3f}" if before and now else "0"
+
+
 def kpi_cards(series: Series, position: Position | None, t: Translator) -> str:
     current, previous = series.current, series.previous
     ranks = {s.key: s for s in position.standings} if position else {}
     cards = []
+
+    def versus(before: str, now: str) -> str:
+        return "\n".join(f"{t.period(s.period)}: {text}" for s, text in ((previous, before), (current, now)) if s)
+
     for key in layout(current).kpis:
         ch = change(current, previous, key)
         if ch.current is None or not ch.current and not ch.previous:
@@ -49,18 +60,22 @@ def kpi_cards(series: Series, position: Position | None, t: Translator) -> str:
             lines = [f'<span class="{css}">{"▲" if rising else "▼"} {t.change(ch.pct)}</span>', before]
         if key in ranks:
             lines.append(t("kpi.rank", rank=ranks[key].rank, count=ranks[key].count))
-        cards.append(f'<div class="kpi"><div class="kpi-name">{escape(t.metric(key))}</div>'
-                     f'<div class="kpi-value">{t.money(ch.current)}</div><div class="kpi-delta">{"<br>".join(lines)}</div></div>')
+        cards.append(_kpi(t.metric(key), t.money(ch.current), ch.current, ch.previous, "<br>".join(lines), versus(t.money(ch.previous), t.money(ch.current))))
     roe = ratio_of(current, "roe")
     now, before = roe.formula(current), roe.formula(previous) if previous else None
     if now is not None:
-        diff = None if before is None else now - before
-        css = "" if diff is None else "good" if diff >= 0 else "bad"
+        diff = ratio_diff(now, before, "%")
+        css = "" if not diff else "good" if diff > 0 else "bad"
         delta = t("kpi.no_base") if diff is None else (f'<span class="{css}">{"▲" if diff >= 0 else "▼"} {t.ratio_change(diff, "%")}</span><br>'
-                                                      f'{t("kpi.before", before=t.percent(before))}')
-        cards.append(f'<div class="kpi"><div class="kpi-name">{escape(t.ratio("roe"))}</div><div class="kpi-value">{t.percent(now)}</div>'
-                     f'<div class="kpi-delta">{delta}</div></div>')
+                                                      f'{t("kpi.before", before=t.ratio_value(before, "%"))}')
+        cards.append(_kpi(t.ratio("roe"), t.ratio_value(now, "%"), now, before, delta, versus(t.ratio_value(before, "%"), t.ratio_value(now, "%"))))
     return f'<div class="kpis">{"".join(cards)}</div>'
+
+
+def _kpi(name: str, text: str, now: float, before: float | None, delta: str, tip: str) -> str:
+    lengths, was = _versus(now, before)
+    return (f'<div class="kpi" style="{lengths}" data-tip="{escape(tip)}"><div class="kpi-name">{escape(name)}</div>'
+            f'<div class="kpi-value" data-was="{was}">{text}</div><div class="kpi-delta">{delta}</div></div>')
 
 
 def facts(texts: list[str]) -> str:
@@ -128,7 +143,7 @@ def ratio_table(series: Series, t: Translator) -> str:
         cells = _period_cells(series, [t.ratio_value(v, ratio.unit) for v in values])
         if compare:
             before = ratio.formula(series.previous) if series.previous else None
-            diff = None if before is None else values[-1] - before
+            diff = ratio_diff(values[-1], before, ratio.unit)
             css = ""
             if diff and not is_flat(diff, ratio.unit) and ratio.higher_is_better is not None:
                 css = "good" if (diff > 0) == ratio.higher_is_better else "bad"
@@ -168,8 +183,8 @@ def dupont_table(series: Series, t: Translator) -> str | None:
     if not found[-1]:
         return None
     head = [(t("table.metric"), ""), *_period_heads(series, t)]
-    lines = [(t("dupont.margin"), lambda d: t.percent(d.margin)), (t("dupont.turnover"), lambda d: t.number(d.turnover, 2)),
-             (t("dupont.leverage"), lambda d: t.number(d.leverage, 2)), (t.ratio("roe"), lambda d: t.percent(d.roe))]
+    lines = [(t("dupont.margin"), lambda d: t.ratio_value(d.margin, "%")), (t("dupont.turnover"), lambda d: t.ratio_value(d.turnover, "x")),
+             (t("dupont.leverage"), lambda d: t.ratio_value(d.leverage, "x")), (t.ratio("roe"), lambda d: t.ratio_value(d.roe, "%"))]
     rows = [f'<tr><td>{escape(name[:1].upper() + name[1:])}</td>{_period_cells(series, [show(d) if d else DASH for d in found])}</tr>'
             for name, show in lines]
     return _table(head, rows)

@@ -197,7 +197,7 @@ def _roe(series: Series, t: Translator) -> list[str]:
     now, before = dupont(series.current), dupont(series.previous) if series.previous else None
     if not now or not before or abs(now.roe - before.roe) < 0.01:
         return []
-    return [t("say.dupont", before=t.percent(before.roe), now=t.percent(now.roe), factor=t(f"dupont.{_driver(now, before)}"))]
+    return [t("say.dupont", before=t.ratio_value(before.roe, "%"), now=t.ratio_value(now.roe, "%"), factor=t(f"dupont.{_driver(now, before)}"))]
 
 
 def _driver(now, before) -> str:

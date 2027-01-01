@@ -20,7 +20,7 @@ from datetime import date
 from html import escape
 from pathlib import Path
 
-from openinfo.analysis import metric
+from openinfo.analysis import metric, ratio_of
 from openinfo.catalog import ReportRef, branch_code, is_microfinance, one_per_period, report_ref, ticker_name
 from openinfo.config import ENDPOINTS, SECTORS
 from openinfo.i18n import LANGUAGES, Translator
@@ -29,11 +29,14 @@ from openinfo.periods import Period
 from openinfo.schemas import FORMS
 from openinfo.service import Series, build_series
 from openinfo.view import find_positions
+from ui.chart_data import shorten
 from web.bundle import organization_bundle, pack, period_page, shell
 
 from .market_fetch import read_raw
 
 KEEP = {"annual": 5, "quarter": 8}  # har tashkilot uchun oxirgi nechta davr
+MAP_SIZE = 40  # bozor xaritasidagi alohida kataklar, qolganlari bitta katakda
+ROE_STEPS = (0.06, 0.12, 0.20)  # xarita rangi: kapital rentabelligi pog'onalari
 
 
 @dataclass
@@ -112,7 +115,8 @@ def build_org(org: Org, market: Market | None, out: Path) -> dict | None:
         (out / f"{org.key}.{code}.bin").write_bytes(pack(organization_bundle(org.sector, org.key, org.name, org.short, items)))
     latest = found[0].current
     return {"key": org.key, "name": org.short, "ticker": ticker_name(org.info["ticker"]), "inn": str(org.info["inn"] or ""), "period": latest.period,
-            "assets": metric(latest, "total_assets"), "profit": latest.get("net_profit"), "equity": latest.get("equity"), "pages": len(found)}
+            "assets": metric(latest, "total_assets"), "profit": latest.get("net_profit"), "equity": latest.get("equity"), "pages": len(found),
+            "roe": ratio_of(latest, "roe").formula(latest)}
 
 
 def list_table(rows: list[dict], t: Translator) -> str:
@@ -127,6 +131,36 @@ def list_table(rows: list[dict], t: Translator) -> str:
         body.append(f'<tr><td><a href="#" data-org="{escape(r["key"])}">{escape(r["name"])}</a> <small>{escape(about)}</small></td>'
                     f'<td data-v="{r["period"].year * 10 + r["period"].quarter}">{t.period(r["period"])}</td>{cells}</tr>')
     return f'<div class="table-scroll"><table class="grid-table"><thead><tr>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
+
+
+def market_map(rows: list[dict], t: Translator) -> dict:
+    """Bosh sahifadagi xarita: [kalit, nom, aktivlar, izoh, rang]. Katak maydoni - aktivlar, rangi - ROE."""
+    ranked = sorted((r for r in rows if (r["assets"] or 0) > 0), key=lambda r: -r["assets"])
+    cells = []
+    for r in ranked[:MAP_SIZE]:
+        roe = t.ratio_value(r["roe"], "%")
+        cells.append([r["key"], shorten(r["name"], 40), round(r["assets"]), t.money(r["assets"], short=True),
+                      f'{r["name"]}\n{t.period(r["period"])}\n{t.metric("total_assets")}: {t.money(r["assets"])}\n'
+                      f'{t.metric("net_profit")}: {t.money(r["profit"])}\n{t.ratio("roe")}: {roe}', _heat(r)])
+    rest = ranked[MAP_SIZE:]
+    if rest:
+        amount, name = sum(r["assets"] for r in rest), t("web.map_rest", count=len(rest))
+        cells.append(["", name, round(amount), t.money(amount, short=True), f'{name}\n{t.metric("total_assets")}: {t.money(amount)}', "x"])
+    total = sum(r["assets"] for r in ranked)
+    return {"cells": cells, "total": round(total), "line": [t("web.sector_line", count=len(ranked)), t.money(total)]}
+
+
+def map_legend(t: Translator) -> list[list[str]]:
+    edges = [0, *(round(step * 100) for step in ROE_STEPS)]
+    steps = [[str(i), f"{low}–{high}%"] for i, (low, high) in enumerate(zip(edges, edges[1:]), 1)]
+    return [["l", t("web.map_loss")], *steps, [str(len(edges)), t("web.map_above", value=edges[-1])], ["x", t("web.map_none")]]
+
+
+def _heat(row: dict) -> str:
+    """Rang pog'onasi: "l" - zarar, 1-4 - ROE oshgani sari, "x" - hisoblanmagan."""
+    if (row["profit"] or 0) < 0:
+        return "l"
+    return "x" if row["roe"] is None else str(1 + sum(row["roe"] >= step for step in ROE_STEPS))
 
 
 _jobs: list[tuple[Org, Market | None, Path]] = []  # bola jarayonlar fork orqali meros oladi
@@ -165,7 +199,8 @@ def build_site(raw: Path, out: Path, only: set[str] | None = None, workers: int 
     for code in LANGUAGES:
         t = Translator(code)
         home = {"counts": {s: len(rows) for s, rows in listed.items()}, "updated": t("web.updated", date=day),
-                "tables": {s: list_table(rows, t) for s, rows in listed.items()}}
+                "tables": {s: list_table(rows, t) for s, rows in listed.items()}, "maps": {s: market_map(rows, t) for s, rows in listed.items()},
+                "legend": map_legend(t)}
         (out / "data" / f"home.{code}.bin").write_bytes(pack(home))
     (out / "index.html").write_text(shell(), encoding="utf-8")
     (out / ".nojekyll").touch()

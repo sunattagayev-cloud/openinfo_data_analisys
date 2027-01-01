@@ -36,18 +36,18 @@ def to_excel(series: Series, narrative: Narrative, signals: list[Signal], positi
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
         for name, frame in sheets.items():
             frame.to_excel(writer, sheet_name=name[:31], index=False)
-            _format(writer.sheets[name[:31]])
+            _format(writer.sheets[name[:31]], 2 if name in (t("tab.ratios"), t("tab.market")) else 1)
     return buffer.getvalue()
 
 
-def _format(sheet) -> None:
+def _format(sheet, digits: int) -> None:
     sheet.freeze_panes = "A2"
     for column in sheet.columns:
         width = max(len(str(c.value)) if c.value is not None else 0 for c in column)
         sheet.column_dimensions[column[0].column_letter].width = min(max(width + 2, 10), 90)
         for cell in column[1:]:
             if isinstance(cell.value, (int, float)):
-                cell.number_format = "#,##0.0"
+                cell.number_format = "#,##0." + "0" * digits
 
 
 def _millions(frame: pd.DataFrame, t: Translator) -> pd.DataFrame:

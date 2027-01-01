@@ -70,6 +70,8 @@ Qo'lda yangilash: GitHub'da **Actions → Bozor bazasi → Run workflow**.
 
 Har bir tashkilot uchun oxirgi 5 yillik va 8 choraklik hisobot saqlanadi (`tools/site_build.py` dagi `KEEP`).
 
+Bosh sahifada soha xaritasi turadi: katak maydoni jami aktivlar, rangi kapital rentabelligi (ROE). Animatsiyalar `web/motion.js` da, xarita `web/map.js` da. Kompyuterda "harakatni kamaytirish" sozlamasi yoqilgan bo'lsa, sahifa animatsiyasiz ochiladi.
+
 **HTML faylni yuklab olish** tugmasi tahlilni bitta `.html` faylga joylaydi: uni xat bilan yuborish va internetsiz ochish mumkin.
 
 Saytni kompyuterda yig'ish:
@@ -115,7 +117,7 @@ Sof foyda satri taxmin asosida almashtirilmaydi. Tushuntirib bo'lmagan nomuvofiq
 | `openinfo/narrative.py` | Matnli tahlil |
 | `openinfo/i18n.py`, `locales/` | Uch tildagi matnlar, raqam va davr formatlari |
 | `openinfo/view.py` | Tahlilni yig'ish: ikkala variant uchun umumiy |
-| `web/` | HTML sayt: grafiklar, sahifa, uslub va skript |
+| `web/` | HTML sayt: grafiklar, sahifa, uslub, skript va shrift (Fira Sans Condensed, OFL litsenziyasi) |
 | `ui/` | Grafiklar, jadvallar, ranglar, Excel; logotip `ui/assets/` papkasida |
 | `tools/` | Bozor bazasini yig'ish va jamlash, HTML saytni yig'ish |
 | `tests/` | Testlar, mock API va haqiqiy xatoli hisobotlar namunasi |

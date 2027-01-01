@@ -7,12 +7,14 @@ import re
 from base64 import b64decode
 from collections import defaultdict
 from html.parser import HTMLParser
+from pathlib import Path
 
 import pytest
 
-from openinfo.i18n import LANGUAGES
-from tools.site_build import build_site
-from web.bundle import shell, standalone
+from openinfo.i18n import LANGUAGES, Translator, messages
+from openinfo.periods import Period
+from tools.site_build import build_site, market_map
+from web.bundle import FONT, shell, standalone
 
 from .helpers import REAL, REAL_JSC
 
@@ -130,3 +132,65 @@ def test_two_year_view_hides_the_oldest_period(site):
     anor = read(site[0] / "data" / "bank" / "207324986.uz.bin")
     for page in anor["pages"]:
         assert ('class="y3"' in page["html"]) == (page["years"] == 3)
+
+
+def test_market_map_matches_the_list(site):
+    """Xarita yig'indisi ro'yxatdagi aktivlar yig'indisiga teng, har bir katak ro'yxatda bor."""
+    home = read(site[0] / "data" / "home.uz.bin")
+    for sector, data in home["maps"].items():
+        listed = dict(re.findall(r'data-org="([^"]+)".*?</td><td[^>]*>.*?</td><td data-v="(\d+)"', home["tables"][sector]))
+        assert sum(map(int, listed.values())) == pytest.approx(data["total"], abs=len(listed))
+        assert sum(cell[2] for cell in data["cells"]) == pytest.approx(data["total"], abs=len(listed))
+        assert {cell[0] for cell in data["cells"] if cell[0]} <= set(listed)
+        assert {cell[5] for cell in data["cells"]} <= {heat for heat, _ in home["legend"]}
+
+
+def test_smaller_companies_share_one_tile():
+    rows = [{"key": str(i), "name": f"AJ {i}", "assets": 1000.0 * (i + 1), "profit": -1.0 if i % 2 else 1.0, "equity": 1.0, "roe": 0.13,
+             "period": Period(2025)} for i in range(50)]
+    data = market_map(rows, Translator("uz"))
+    assert len(data["cells"]) == 41 and data["cells"][-1][0] == "" and data["cells"][-1][5] == "x"
+    assert sum(cell[2] for cell in data["cells"]) == data["total"] == sum(r["assets"] for r in rows)
+    assert [cell[5] for cell in data["cells"][:2]] == ["l", "3"]
+
+
+def test_report_has_a_band_and_profit_line(site):
+    lines = 0
+    for path in (site[0] / "data").glob("*/*.ru.bin"):
+        for page in read(path)["pages"]:
+            band, rest = page["html"].split("<!--lead-->")
+            assert 'class="org-title"' in band and 'class="kpis"' in rest
+            lines += 'class="profile"' in band  # kamida uch chorak ma'lum bo'lsa
+    assert lines
+
+
+def test_font_covers_every_letter_in_use():
+    """Shriftda yo'q harf boshqa shriftda chiqib qoladi, shuning uchun barcha matn va nomlar tekshiriladi."""
+    fonttools = pytest.importorskip("fontTools.ttLib")
+    pytest.importorskip("brotli")
+    texts = "".join(text for row in messages().values() for text in row)
+    for path in Path("data/market").glob("*.json"):
+        texts += "".join((m["name"] or "") + (m["short"] or "") for m in json.loads(path.read_text(encoding="utf-8"))["members"])
+    needed = {c for c in texts if c.isalnum() or c in "‘’“”«»ʻʼ"}
+    for name in FONT[1].values():
+        covered = {chr(c) for c in fonttools.TTFont(Path("web/fonts") / name).getBestCmap()}
+        assert not needed - covered, sorted(needed - covered)
+
+
+def test_ratio_change_equals_the_difference_on_screen(site):
+    """Barcha sahifalar: qiymatlar ikki xonali va "O'zgarish" ustuni yonidagi ikki raqam ayirmasiga aynan teng."""
+    def number(text):
+        return float(re.match(r"[−+]?[\d\u00a0]+(?:,\d+)?", text)[0].replace("\u00a0", "").replace(",", ".").replace("−", "-"))
+
+    checked = 0
+    for path in (site[0] / "data").glob("*/*.uz.bin"):
+        for page in read(path)["pages"]:
+            table = page["html"].split('id="panel-ratios"')[1].split('id="panel-data"')[0]
+            for cells in re.findall(r'<tr><td>[^<]+<div class="hint">.*?</div></td>(.*?)</tr>', table):
+                before, now, change = ([""] * 3 + re.findall(r"<td[^>]*>([^<]*)</td>", cells.rsplit("<td", 1)[0]))[-3:]  # oxirgi ustun - baho
+                if "–" in (before, now, change) or not (before and now and change):
+                    continue
+                assert re.search(r",\d\d(?!\d)", now) and re.search(r",\d\d(?!\d)", before), (now, before)
+                assert round(number(now) - number(before), 2) == pytest.approx(number(change), abs=1e-9), (path.name, page["key"], cells)
+                checked += 1
+    assert checked > 150

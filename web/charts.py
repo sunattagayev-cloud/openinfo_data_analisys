@@ -37,13 +37,16 @@ class _Scale:
 
 def _bar(scale: _Scale, start: float, end: float, css: str, label: str, tip: str, extra: str = "") -> str:
     left, right = scale.at(min(start, end)), scale.at(max(start, end))
+    css += " neg" if end < start else ""  # o'sish yo'nalishi: noldan yoki oldingi qadamdan chapga
     return (f'<div class="bar {css}" data-tip="{escape(tip)}"><i style="left:{_n(left)}%;width:{_n(right - left)}%"></i>'
             f'<b style="left:{_n(right)}%">{label}</b>{extra}</div>')
 
 
 def _rows(rows: list[tuple[str, str]], css: str = "") -> str:
+    """`--i` - qatorning navbati: grafik ochilganda qatorlar ketma-ket chiziladi."""
     return f'<div class="hb {css}">' + "".join(
-        f'<div class="hb-row"><div class="hb-name">{escape(name)}</div><div>{bars}</div></div>' for name, bars in rows) + "</div>"
+        f'<div class="hb-row" style="--i:{i}"><div class="hb-name">{escape(name)}</div><div>{bars}</div></div>'
+        for i, (name, bars) in enumerate(rows)) + "</div>"
 
 
 def _legend(items: list[tuple[str, str]]) -> str:
@@ -111,10 +114,11 @@ def dynamics(series: Series, key: str, t: Translator) -> str:
     """Alohida choraklar natijasi; tanlangan davrning oxirgi choragi ajratib ko'rsatiladi."""
     points = chart_data.dynamics_points(series, key)
     scale, columns = _Scale([v for _, v in points]), []
-    for period, value in points:
+    for i, (period, value) in enumerate(points):
+        css = (" on" if period == series.current.period else "") + (" neg" if value < 0 else "")
         top, bottom = 100 - scale.at(max(value, 0)), 100 - scale.at(min(value, 0))
         label = f'<b style="top:{_n(top)}%">' if value >= 0 else f'<b class="under" style="top:{_n(bottom)}%">'
-        columns.append(f'<div class="col{" on" if period == series.current.period else ""}" data-tip="{escape(t.quarter(period))}: {escape(t.money(value))}">'
+        columns.append(f'<div class="col{css}" style="--i:{i}" data-tip="{escape(t.quarter(period))}: {escape(t.money(value))}">'
                        f'<div><i style="top:{_n(top)}%;height:{_n(bottom - top)}%"></i>{label}{t.money(value, short=True)}</b></div>'
                        f'<span>{escape(t.quarter(period))}</span></div>')
     return f'<div class="scroll"><div class="cols">{"".join(columns)}</div></div>'
@@ -130,7 +134,7 @@ def balances(series: Series, t: Translator) -> str | None:
     step = 100 / (len(history) - 1)
     grid = "".join(f'<u style="bottom:{_n(v / top * 100)}%"><span>{chart_data.tick_label(v, t)}</span></u>' for v in ticks)
     lines = "".join(f'<path class="c{i}" d="{_path([metric(s, k) for s in history], step, top)}"/>' for i, k in enumerate(keys))
-    dots = "".join(f'<i class="c{i}" style="left:{_n(j * step)}%;bottom:{_n(v / top * 100)}%"></i>'
+    dots = "".join(f'<i class="c{i}" style="--i:{j};left:{_n(j * step)}%;bottom:{_n(v / top * 100)}%"></i>'
                    for i, k in enumerate(keys) for j, s in enumerate(history) if (v := metric(s, k)) is not None and v >= 0)
     hits = []
     for j, s in enumerate(history):
@@ -140,6 +144,24 @@ def balances(series: Series, t: Translator) -> str | None:
     return (_legend([(f"c{i}", t.metric(k)) for i, k in enumerate(keys)])
             + f'<div class="scroll"><div class="lines"><div class="plot">{grid}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
               f'{lines}</svg>{dots}{"".join(hits)}</div><div class="axis">{names}</div></div></div>')
+
+
+def profile(series: Series, t: Translator) -> str:
+    """Sarlavha tasmasidagi chiziq: tashkilotning choraklar bo'yicha sof foydasi."""
+    points = chart_data.dynamics_points(series, "net_profit")
+    if not points:
+        return ""
+    scale, step, last = _Scale([v for _, v in points]), 100 / (len(points) - 1), len(points) - 1
+    line, zero = "".join(f'{"L" if j else "M"}{_n(j * step)} {_n(100 - scale.at(v))}' for j, (_, v) in enumerate(points)), 100 - scale.at(0)
+    dots = "".join(f'<i class="{"end" if j == last else ""}" style="--i:{j};left:{_n(j * step)}%;top:{_n(100 - scale.at(v))}%"></i>'
+                   for j, (_, v) in enumerate(points))
+    hits = "".join(f'<span class="hit" style="left:{_n((j - .5) * step)}%;width:{_n(step)}%" data-tip="{escape(t.quarter(p))}: {escape(t.money(v))}"></span>'
+                   for j, (p, v) in enumerate(points))
+    names = "".join(f'<span style="left:{_n(j * step)}%">{escape(t.quarter(p))}</span>' for j, (p, _) in enumerate(points))
+    return (f'<div class="profile"><p>{escape(t("web.profile"))}</p><div class="plot"><u style="top:{_n(zero)}%"></u>'
+            f'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="area" d="{line}L100 {_n(zero)}L0 {_n(zero)}Z"/>'
+            f'<path d="{line}"/></svg>{dots}<b style="top:{_n(100 - scale.at(points[-1][1]))}%">{t.money(points[-1][1], short=True)}</b>{hits}</div>'
+            f'<div class="axis">{names}</div></div>')
 
 
 def _path(values: list[float | None], step: float, top: float) -> str:

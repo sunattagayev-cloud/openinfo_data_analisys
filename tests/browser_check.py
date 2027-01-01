@@ -34,6 +34,63 @@ def fits(page: Page) -> bool:
     return page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
 
 
+def until(page: Page, script: str, seconds: float = 8) -> None:
+    """Shart bajarilishini kutish. Saytdagi CSP `wait_for_function` ishlatadigan eval ni taqiqlaydi."""
+    for _ in range(int(seconds * 20)):
+        if page.evaluate(script):
+            return
+        page.wait_for_timeout(50)
+    raise AssertionError(f"kutilgan holat kelmadi: {script}")
+
+
+def settled(page: Page) -> None:
+    """Sahifani pastgacha ko'rib chiqqach, hech bir grafik chizilmay qolmagan va raqamlar tayyor matnning o'zi bo'lishi kerak."""
+    page.evaluate("scrollTo(0, 0)")
+    page.wait_for_timeout(400)
+    for _ in range(40):
+        page.evaluate("scrollBy(0, innerHeight * .6)")
+        page.wait_for_timeout(150)
+        if page.evaluate("scrollY + innerHeight >= document.documentElement.scrollHeight - 2"):
+            break
+    until(page, "![...document.querySelectorAll('.wait, .play')].some((node) => node.getClientRects().length)")
+    page.evaluate("scrollTo(0, 0)")
+
+
+def check_motion(browser, address: str) -> None:
+    """Kompyuter ekrani: xarita, soha almashishi, sanoq natijasi va "harakatni kamaytirish" sozlamasi."""
+    shown = []
+    for reduced in ("no-preference", "reduce"):
+        context = browser.new_context(viewport={"width": 1280, "height": 800}, reduced_motion=reduced)
+        page = context.new_page()
+        problems = watch(page)
+        page.goto(address)
+        page.wait_for_selector(".map .tile")
+        inside = """() => {const box = document.querySelector('.map').getBoundingClientRect();
+            return [...document.querySelectorAll('.tile')].every((tile) => {const r = tile.getBoundingClientRect();
+                return r.width > 0 && r.left >= box.left - 1 && r.right <= box.right + 1 && r.bottom <= box.bottom + 1;});}"""
+        until(page, inside)
+        page.get_by_role("button", name="Aksiyadorlik").click()
+        page.wait_for_timeout(1300)
+        assert page.evaluate(inside)
+        page.get_by_role("button", name="Banklar").click()
+        page.wait_for_timeout(1300)
+        page.locator(".tile[data-org='207324986']").click()
+        page.wait_for_selector(".kpi-value")
+        settled(page)
+        for name in ("Natija", "Balans", "Koeffitsiyentlar"):
+            page.get_by_role("tab", name=name).click()
+            settled(page)
+            for button in page.locator(".panel.on .switcher button").all()[1:]:
+                button.click()
+                settled(page)
+        shown.append(page.locator(".kpi-value").all_inner_texts())
+        page.go_back()
+        page.wait_for_selector(".map .tile")
+        assert not problems, problems
+        context.close()
+    assert shown[0] == shown[1] and len(shown[0]) >= 6, shown
+
+
 def check(browser, address: str, folder: Path, old: bool) -> None:
     context = browser.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True)
     if old:  # eski brauzer: ichki gzip ochuvchi ishlaydi
@@ -52,7 +109,7 @@ def check(browser, address: str, folder: Path, old: bool) -> None:
         page.get_by_role("tab").nth(i).click()
         assert page.locator(".panel.on").count() == 1 and fits(page), f"bo'lim {i}"
     page.get_by_role("button", name="Tun").click()
-    assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(18, 19, 22)"
+    until(page, "getComputedStyle(document.body).backgroundColor === 'rgb(18, 19, 22)'")
     page.get_by_role("button", name="Русский").click()
     page.wait_for_selector("text=Финансовый анализ организации")
     assert "lang=ru" in page.url
@@ -87,6 +144,7 @@ def main() -> None:
                 browser = getattr(playwright, "chromium" if name == "chrome" else name).launch(**options)
                 for old in (False, True):
                     check(browser, f"http://127.0.0.1:{server.server_port}/", folder, old)
+                check_motion(browser, f"http://127.0.0.1:{server.server_port}/")
                 print(f"OK  {name} {browser.version}")
                 browser.close()
         server.shutdown()

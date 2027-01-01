@@ -153,4 +153,11 @@ web.missing | Bu tashkilot topilmadi. Ro'yxatdan tanlang. | Организаци
 web.retry | Qayta urinish | Повторить | Try again
 web.offline | Bu faylda bitta tashkilot tahlili saqlangan. Boshqalarini saytda ko'ring: | В этом файле сохранен анализ одной организации. Остальные смотрите на сайте: | This file holds the analysis of one company. See the others on the site:
 web.other_version | Tezkor HTML variant | Быстрая HTML-версия | Fast HTML version
+web.sector_line | {count} ta tashkilotning jami aktivlari: | Совокупные активы {count} организаций: | Total assets of {count} companies:
+web.map_note | Katak maydoni: jami aktivlar. Rangi: kapital rentabelligi (ROE). | Площадь: активы. Цвет: рентабельность капитала (ROE). | Area: total assets. Color: return on equity (ROE).
+web.map_loss | zarar | убыток | loss
+web.map_above | {value}% dan yuqori | выше {value}% | above {value}%
+web.map_none | hisoblanmagan | не рассчитана | not available
+web.map_rest | Qolgan {count} ta tashkilot | Остальные: {count} | {count} other companies
+web.profile | Sof foyda, choraklar bo'yicha | Чистая прибыль по кварталам | Net profit by quarter
 web.get_file | HTML yuklab olish | Скачать HTML | Download HTML

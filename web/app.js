@@ -3,7 +3,7 @@
   "use strict";
   const config = JSON.parse(document.getElementById("config").textContent);
   const embed = JSON.parse(document.getElementById("embed").textContent);
-  const view = document.getElementById("view"), tip = document.getElementById("tip"), root = document.documentElement;
+  const view = document.getElementById("view"), lead = document.getElementById("lead"), tip = document.getElementById("tip"), root = document.documentElement;
   const SECTORS = ["bank", "insurance", "jsc", "microfinance"];
   const $ = (selector, parent = document) => parent.querySelector(selector);
   const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
@@ -45,8 +45,10 @@
     const text = params.toString();
     return text ? "?" + text : location.pathname;
   };
+  let jump = false;  // yangi sahifa tepasidan ochilsin
   const go = (changes, {push = false} = {}) => {
     Object.assign(state, changes);
+    jump = jump || push;
     if (!embed) { try { history[push ? "pushState" : "replaceState"](null, "", address()); } catch { /* file:// */ } }
   };
   const t = (key) => config.texts[state.lang][key];
@@ -81,11 +83,14 @@
 
   // --- Umumiy qism ---
   const segment = (box, options, current, onPick) => {
-    box.replaceChildren(...options.map(([value, label]) => {
-      const button = make("button", {type: "button", textContent: label, onclick: () => onPick(value)});
+    if ($$("button", box).length !== options.length) box.replaceChildren(...options.map(() => make("button", {type: "button"})));
+    $$("button", box).forEach((button, i) => {
+      const [value, label] = options[i];
+      if (button.textContent !== label) button.textContent = label;
+      button.onclick = (event) => onPick(value, event);
       button.setAttribute("aria-pressed", String(value === current));
-      return button;
-    }));
+    });
+    motion.slide(box);
   };
   const paintFrame = () => {
     root.lang = state.lang;
@@ -97,8 +102,11 @@
     themes.setAttribute("aria-label", t("set.theme"));
     segment(languages, Object.entries(config.languages), state.lang, (lang) => { store.set("lang", lang); go({lang}); show(); });
     const theme = store.get("theme") || "system";
-    segment(themes, [["system", t("set.theme_system")], ["light", t("set.theme_light")], ["dark", t("set.theme_dark")]], theme, (value) => {
-      store.set("theme", value); applyTheme(value); paintFrame();
+    segment(themes, [["system", t("set.theme_system")], ["light", t("set.theme_light")], ["dark", t("set.theme_dark")]], theme, (value, event) => {
+      const box = event.currentTarget.getBoundingClientRect();
+      root.style.setProperty("--from", `${box.left + box.width / 2}px ${box.top + box.height / 2}px`);
+      store.set("theme", value);
+      motion.swap(() => { applyTheme(value); paintFrame(); }, "theme");
     });
   };
   const applyTheme = (value) => { if (value === "light" || value === "dark") root.dataset.theme = value; else delete root.dataset.theme; };
@@ -108,18 +116,32 @@
     return box;
   };
 
+  let screen = "";  // hozir ekranda turgan ro'yxat ("list uz"); shu bo'lsa, sahifa qayta tuzilmaydi
+  const fill = (top, rest) => {
+    lead.replaceChildren(...top);
+    view.replaceChildren(...rest);
+    if (jump) scrollTo(0, 0);
+    jump = false;
+    tip.hidden = true;
+  };
+  const say = (text) => { document.title = text; $("#status").textContent = text; };
+
   let turn = 0;  // kechikkan javob yangi sahifani bosib ketmasin
   const show = async () => {
     const mine = ++turn;
     paintFrame();
-    const waiting = setTimeout(() => { if (mine === turn) view.replaceChildren(make("p", {className: "note", textContent: t("web.loading")})); }, 150);
+    const waiting = setTimeout(() => {
+      if (mine !== turn) return;
+      root.classList.add("busy");
+      $("#status").textContent = t("web.loading");
+    }, 150);
     try {
       if (embed || state.org) await showReport(mine); else await showList(mine);
     } catch (error) {
       if (mine !== turn) return;
       if (error.missing && state.org) { go({org: null, period: null}); await show(); view.prepend(message(t("web.missing"))); }
-      else { console.error(error); view.replaceChildren(message(t("web.failed"), true)); }
-    } finally { clearTimeout(waiting); }
+      else { console.error(error); screen = ""; fill([], [message(t("web.failed"), true)]); }
+    } finally { clearTimeout(waiting); if (mine === turn) root.classList.remove("busy"); }
   };
 
   // --- Tashkilotlar ro'yxati ---
@@ -127,27 +149,79 @@
   const showList = async (mine) => {
     const home = await load(`home.${state.lang}`);
     if (mine !== turn) return;
-    document.title = t("app.title");
+    say(t("app.title"));
+    if (screen === `list ${state.lang}`) { view.paint(); return; }
+    const from = pageOrg;
+
     const sectors = make("div", {className: "seg wrap"});
+    sectors.setAttribute("role", "group");
     sectors.setAttribute("aria-label", t("pick.sector"));
-    segment(sectors, SECTORS.map((key) => [key, `${t("sector." + key)} (${home.counts[key]})`]), state.sector, (sector) => { go({sector, search: ""}); show(); });
-    const input = make("input", {type: "search", className: "field search", placeholder: t("web.search"), value: state.search, autocomplete: "off"});
+    const input = make("input", {type: "search", className: "field search", placeholder: t("web.search"), autocomplete: "off"});
     input.setAttribute("aria-label", t("web.search"));
-    const table = make("div", {className: "list", innerHTML: home.tables[state.sector]});
-    const empty = make("p", {className: "note", textContent: t("pick.nothing"), hidden: true});
-    const rows = $$("tbody tr", table), names = rows.map((row) => plain(row.cells[0].textContent));
+    const line = make("p", {className: "sector-line"}), map = make("div", {className: "map"});
+    map.setAttribute("aria-hidden", "true");  // xuddi shu ma'lumot pastdagi jadvalda bor
+    const legend = make("ul", {className: "legend"}), key = make("div", {className: "map-key"}, make("p", {textContent: t("web.map_note")}), legend);
+    const table = make("div", {className: "list"}), empty = make("p", {className: "note", textContent: t("pick.nothing"), hidden: true});
+    let rows = [], names = [], painted = "", total = 0;
+
     const filter = () => {
       state.search = input.value;
-      const words = plain(input.value).split(/\s+/).filter(Boolean);
-      let found = 0;
-      rows.forEach((row, i) => { const fits = words.every((word) => names[i].includes(word)); row.hidden = !fits; found += fits; });
-      empty.hidden = found > 0;
+      const words = plain(input.value).split(/\s+/).filter(Boolean), fit = new Set();
+      rows.forEach((row, i) => { const fits = words.every((word) => names[i].includes(word)); row.hidden = !fits; if (fits) fit.add($("a", row).dataset.org); });
+      empty.hidden = fit.size > 0;
+      for (const tile of map.children) tile.classList.toggle("off", words.length > 0 && !fit.has(tile.dataset.org));
+    };
+    const paint = () => {
+      segment(sectors, SECTORS.map((name) => [name, `${t("sector." + name)} (${home.counts[name]})`]), state.sector, (sector) => { go({sector, search: ""}); show(); });
+      input.value = state.search;
+      if (painted !== state.sector) {
+        painted = state.sector;
+        table.innerHTML = home.tables[painted];
+        rows = $$("tbody tr", table);
+        names = rows.map((row) => plain(row.cells[0].textContent));
+        const data = (home.maps || {})[painted];
+        map.hidden = key.hidden = line.hidden = !(data && data.cells.length);
+        if (!map.hidden) {
+          const sum = make("b", {textContent: data.line[1]}), used = new Set(data.cells.map((cell) => cell[5]));
+          line.replaceChildren(data.line[0] + " ", sum);
+          motion.roll(sum, total / data.total);
+          total = data.total;
+          legend.replaceChildren(...home.legend.filter(([heat]) => used.has(heat)).map(([heat, text]) => make("li", {className: "h" + heat}, make("i"), text)));
+          drawMap(map, data.cells);
+        }
+      }
+      $$("a[data-org]", view).concat($$("a[data-org]", map)).forEach((link) => { link.href = address({org: link.dataset.org, period: null, tab: "overview"}); });
+      filter();
     };
     input.oninput = filter;
-    $$("a[data-org]", table).forEach((link) => { link.href = address({org: link.dataset.org, period: null, tab: "overview"}); });
-    view.replaceChildren(sectors, make("p", {className: "note", textContent: `${t("web.choose")} ${home.updated}`}), input, table, empty);
-    filter();
+    await motion.swap(() => {
+      pageOrg = null;
+      screen = `list ${state.lang}`;
+      view.paint = paint;
+      delete view.dataset.years;
+      fill([make("div", {className: "lead-row"}, sectors, input), line, map, key],
+           [make("p", {className: "note", textContent: `${t("web.choose")} ${home.updated}`}), table, empty]);
+      paint();
+      if (from) anchor($$("a[data-org]", map).find((tile) => tile.dataset.org === from));
+      if (sizes) { sizes.disconnect(); sizes.observe(map); }
+    }, "page");
   };
+  // Ekran o'lchami o'zgarsa (telefon burilsa), xarita harakatsiz qayta joylanadi.
+  let wide = 0;
+  const sizes = "ResizeObserver" in window && new ResizeObserver(async ([entry]) => {
+    const width = Math.round(entry.contentRect.width);
+    if (!wide || wide === width) { wide = width; return; }
+    wide = width;
+    const home = await load(`home.${state.lang}`);
+    if (entry.target.isConnected && home.maps) drawMap(entry.target, home.maps[state.sector].cells, true);
+  });
+  // Shu elementdan sahifa sarlavhasi "ochiladi" (yoki unga qaytib yig'iladi).
+  const anchor = (node) => {
+    if (!node) return;
+    node.style.viewTransitionName = "lead";
+    setTimeout(() => { node.style.viewTransitionName = ""; }, 900);
+  };
+  let pageOrg = null;
   const sortBy = (button) => {
     const head = button.closest("th"), body = head.closest("table").tBodies[0], column = head.cellIndex;
     const up = head.getAttribute("aria-sort") === "descending";
@@ -164,12 +238,13 @@
     if (mine !== turn) return;
     const page = report.pages.find((p) => p.key === state.period) || report.pages[0];
     if (!embed && state.period !== page.key) go({period: page.key});
-    document.title = `${report.short}: ${page.label}`;
+    say(`${report.short}: ${page.label}`);
+    const turned = pageOrg === report.key;  // shu tashkilotning boshqa davri yoki tili
 
     const controls = make("div", {className: "bar-row"});
     if (!embed) controls.append(make("a", {className: "button", href: address({org: null, period: null}), textContent: "← " + t("web.all"), onclick: (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-      event.preventDefault(); go({org: null, period: null, tab: "overview"}, {push: true}); show(); scrollTo(0, 0);
+      event.preventDefault(); go({org: null, period: null, tab: "overview"}, {push: true}); show();
     }}));
     if (report.pages.length > 1) {
       const select = make("select", {className: "field", onchange: () => { go({period: select.value}); show(); }});
@@ -194,13 +269,14 @@
     controls.append(make("span", {className: "gap"}), make("button", {type: "button", className: "button", textContent: t("web.print"), onclick: () => print()}));
     if (!embed) controls.append(make("button", {type: "button", className: "button", textContent: t("web.download"), onclick: (event) => download(report, page, event.target)}));
 
-    const [top, rest] = page.html.split("<!--tabs-->");
+    const [all, rest] = page.html.split("<!--tabs-->"), [head, top = ""] = all.split("<!--lead-->");
     const tabs = make("div", {className: "tabs"});
     tabs.setAttribute("role", "tablist");
     const body = make("div", {innerHTML: rest});
     const openTab = (name) => {
       $$("button", tabs).forEach((b) => { const on = b.dataset.tab === name; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
       $$(".panel", body).forEach((p) => p.classList.toggle("on", p.id === "panel-" + name));
+      motion.slide(tabs);
       $$(".panel.on .scroll", body).forEach((box) => { box.scrollLeft = box.scrollWidth; });  // telefonda oxirgi choraklar ko'rinsin
     };
     for (const name of config.tabs) {
@@ -219,8 +295,15 @@
     const more = make("p", {className: "note no-print"});
     if (embed) more.append(t("web.offline") + " ", make("a", {href: config.site + address({...pageState(report, page)}), textContent: config.site, target: "_blank", rel: "noopener"}));
     else more.append(make("a", {href: config.app + address({...pageState(report, page), tab: "overview"}), textContent: t("web.app"), target: "_blank", rel: "noopener"}));
-    view.replaceChildren(controls, make("div", {innerHTML: top}), tabs, body, more);
-    openTab(state.tab);
+    const mount = () => {
+      screen = "report"; pageOrg = report.key;
+      fill([controls, make("div", {className: "lead-org", innerHTML: head})], [make("div", {innerHTML: top}), tabs, body, more]);
+      $$(".seg", controls).forEach(motion.slide);
+      $$(".switcher > .seg", body).forEach(motion.slide);
+      motion.watch(lead); motion.watch(view);
+      openTab(state.tab);
+    };
+    if (turned || embed) mount(); else await motion.swap(mount, "page");
   };
   const pageState = (report, page) => ({sector: report.sector, org: report.key, period: page.key});
 
@@ -251,15 +334,28 @@
     const part = event.target.closest("[data-show]"), sort = event.target.closest("th button"), link = event.target.closest("a[data-org]");
     if (part) {
       const box = part.closest(".switcher");
-      for (const button of part.parentNode.children) button.setAttribute("aria-pressed", String(button === part));
+      for (const button of $$("button", part.parentNode)) button.setAttribute("aria-pressed", String(button === part));
       for (const body of box.children) if (body.dataset.part) body.hidden = body.dataset.part !== part.dataset.show;
+      motion.slide(part.parentNode);
       $$(".scroll", box).forEach((area) => { area.scrollLeft = area.scrollWidth; });
     } else if (sort) sortBy(sort);
     else if (link && !(event.ctrlKey || event.metaKey || event.shiftKey)) {
       event.preventDefault();
-      go({org: link.dataset.org, period: null, tab: "overview"}, {push: true}); show(); scrollTo(0, 0);
+      if (link.classList.contains("tile")) anchor(link);
+      go({org: link.dataset.org, period: null, tab: "overview"}, {push: true}); show();
     }
   });
+  // Izohdagi guruh ustiga borilsa, grafikda faqat o'sha guruh to'liq rangda qoladi.
+  const highlight = (event) => {
+    const item = event.target.closest && event.target.closest(".panel .legend li");
+    $$(".dim").forEach((chart) => { chart.classList.remove("dim"); $$(".lit", chart).forEach((part) => part.classList.remove("lit")); });
+    if (!item) return;
+    const box = item.parentNode, near = box.previousElementSibling, chart = near && near.matches(".stack") ? near : box.nextElementSibling;
+    if (!chart) return;
+    chart.classList.add("dim");
+    $$("." + item.classList[0], chart).forEach((part) => part.classList.add("lit"));
+  };
+  document.addEventListener("pointerover", highlight);
   const showTip = (event) => {
     const mark = event.target.closest && event.target.closest("[data-tip]");
     tip.hidden = !mark;

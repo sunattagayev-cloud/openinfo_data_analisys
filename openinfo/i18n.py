@@ -14,6 +14,7 @@ LANGUAGES = {"uz": "O'zbekcha", "ru": "Русский", "en": "English"}
 DASH = "–"
 # Summalar ming so'mda saqlanadi: (bo'luvchi, birlik kaliti).
 UNITS = ((1e9, "trn"), (1e6, "bn"), (1e3, "mn"), (1.0, "th"))
+RATIO_DIGITS = 2  # koeffitsiyentlar: verguldan keyin nechta raqam
 _ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 
@@ -99,19 +100,19 @@ class Translator:
         if value is None:
             return DASH
         if unit == "%":
-            return self.percent(value)
+            return self.percent(value, RATIO_DIGITS)
         if unit == "x":
-            return self.number(value, 2)
-        digits = 1 if unit == "years" else 0
-        return f"{self.number(value, digits)}\u00a0{self('unit.' + unit)}"
+            return self.number(value, RATIO_DIGITS)
+        return f"{self.number(value, RATIO_DIGITS)}\u00a0{self('unit.' + unit)}"
 
     def ratio_change(self, diff: float | None, unit: str) -> str:
+        """Farq: `ratio_diff` natijasi."""
         if diff is None:
             return DASH
         if is_flat(diff, unit):
             return "0"
         if unit == "%":
-            return signed(f"{self.number(diff * 100, 1)}\u00a0{self('unit.pp')}")
+            return signed(f"{self.number(diff * 100, RATIO_DIGITS)}\u00a0{self('unit.pp')}")
         return signed(self.ratio_value(diff, unit))
 
     # --- Davrlar ---
@@ -142,6 +143,14 @@ def signed(text: str) -> str:
     return text if text.startswith(("−", DASH)) else f"+{text}"
 
 
+def ratio_diff(now: float | None, before: float | None, unit: str) -> float | None:
+    """Ekranda ko'ringan (yaxlitlangan) qiymatlar farqi: jadvaldagi uch raqam bir-biriga mos kelsin."""
+    if now is None or before is None:
+        return None
+    digits = RATIO_DIGITS + 2 * (unit == "%")
+    return round(round(now, digits) - round(before, digits), digits)
+
+
 def is_flat(diff: float, unit: str) -> bool:
     """Yaxlitlanganda nolga teng o'zgarish."""
-    return abs(diff) < {"%": 0.0005, "days": 0.5, "years": 0.05}.get(unit, 0.005)
+    return abs(diff) < (0.00005 if unit == "%" else 0.005)

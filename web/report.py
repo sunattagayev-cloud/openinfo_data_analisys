@@ -41,7 +41,9 @@ def _switch(group: str, options: list[tuple[str, str, str]]) -> str:
 
 
 def _top(a: Analysis, name: str, inn: str, t: Translator) -> str:
-    html = blocks.organization_header(a.series.current, name, inn, t) + f'<p class="headline">{escape(a.narrative.headline)}</p>'
+    """`<!--lead-->` gacha: sarlavha tasmasi. Undan keyin: ogohlantirishlar va asosiy ko'rsatkichlar."""
+    html = (blocks.organization_header(a.series.current, name, inn, t) + f'<p class="headline">{escape(a.narrative.headline)}</p>'
+            + charts.profile(a.series, t) + "<!--lead-->")
     if a.narrative.warnings:
         html += f'<div class="warning">{"".join(f"<p>{escape(w)}</p>" for w in a.narrative.warnings)}</div>'
     html += blocks.kpi_cards(a.series, a.main, t)

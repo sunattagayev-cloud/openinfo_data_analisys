@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .analysis import NEUTRAL_KEYS, change, metric, ratio_of
-from .i18n import Translator
+from .i18n import Translator, ratio_diff
 from .market import PeerRatio, Position, quarterly
 from .service import Series
 
@@ -221,7 +221,7 @@ def _industrial(c: _Collector) -> None:
     now, before = c.ratio("gross_margin")
     if now is not None and before is not None and abs(now - before) >= 0.03:
         c.add("good" if now > before else "warn", "profitability", "margin_up" if now > before else "margin_down",
-              value=t.ratio_change(abs(now - before), "%").lstrip("+"))
+              value=t.ratio_change(abs(ratio_diff(now, before, "%")), "%").lstrip("+"))
     fx, pbt = metric(c.now, "fx_result") or 0.0, c.value("pbt")
     if fx < 0 and -fx > 0.10 * max(abs(pbt), 1):
         c.add("warn", "result", "fx_loss", value=t.money(-fx))
@@ -262,7 +262,7 @@ def _insurance(c: _Collector) -> None:
     now, before = c.ratio("retention")
     if now is not None and before is not None and abs(now - before) >= 0.10:
         c.add("info", "insurance", "retention_up" if now > before else "retention_down",
-              value=t.ratio_change(abs(now - before), "%").lstrip("+"))
+              value=t.ratio_change(abs(ratio_diff(now, before, "%")), "%").lstrip("+"))
     heavy = c.share("receivables", "total_assets")
     if heavy > 0.35:
         c.add("warn", "liquidity", "receivables_heavy", share=t.number(heavy * 100))

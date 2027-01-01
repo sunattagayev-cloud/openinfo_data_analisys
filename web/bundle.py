@@ -15,6 +15,8 @@ from ui.palette import BLOCKS_CSS, DARK, ICON, LIGHT, logo, variables
 from .report import TABS, page
 
 HERE = Path(__file__).parent
+# Sarlavha va raqamlar shrifti (OFL): faqat kerakli belgilar qoldirilgan, lotin va kirill, jumladan o'zbekcha harflar.
+FONT = ("Fira Sans Condensed", {500: "fira-sans-condensed-500.woff2", 600: "fira-sans-condensed-600.woff2"})
 APP_URL = "https://moliyaviy-tahlil.streamlit.app/"
 SITE_URL = "https://sunattagayev-cloud.github.io/openinfo_data_analisys/"
 _EMBED = '<script id="embed" type="application/json">null</script>'
@@ -31,12 +33,15 @@ def shell() -> str:
 :root[data-theme="dark"] {{{_dark()}}}
 @media (prefers-color-scheme: dark) {{:root:not([data-theme="light"]) {{{_dark()}}}}}
 """
+    fonts = "".join(f"@font-face {{font-family: '{FONT[0]}'; font-weight: {weight}; font-display: swap; "
+                    f"src: url(data:font/woff2;base64,{b64encode((HERE / 'fonts' / name).read_bytes()).decode()}) format('woff2');}}\n"
+                    for weight, name in FONT[1].items())
     texts = {code: {key: Translator(code)(key) for key in _TEXTS} for code in LANGUAGES}
     years = {code: [Translator(code)("pick.years", count=n) for n in (2, 3)] for code in LANGUAGES}
     config = {"languages": LANGUAGES, "texts": texts, "years": years, "tabs": TABS, "app": APP_URL, "site": SITE_URL}
     html = (HERE / "shell.html").read_text(encoding="utf-8")
-    parts = {"/*css*/": theme + BLOCKS_CSS + (HERE / "app.css").read_text(encoding="utf-8"),
-             "/*js*/": (HERE / "inflate.js").read_text(encoding="utf-8") + (HERE / "app.js").read_text(encoding="utf-8"),
+    parts = {"/*css*/": fonts + theme + BLOCKS_CSS + (HERE / "app.css").read_text(encoding="utf-8"),
+             "/*js*/": "".join((HERE / name).read_text(encoding="utf-8") for name in ("inflate.js", "motion.js", "map.js", "app.js")),
              "/*config*/": _script_json(config), "<!--logo-->": _class(logo(False), "on-light") + _class(logo(True), "on-dark"),
              "%icon%": "data:image/png;base64," + b64encode(Path(ICON).read_bytes()).decode()}
     for mark, text in parts.items():
@@ -58,7 +63,7 @@ def _chart_colors(p) -> str:
     colors = {f"p{i}": color for i, color in enumerate(p.periods, 1)}
     for i, (fill, ink) in enumerate((*p.categories, p.other)):
         colors[f"c{i}"], colors[f"c{i}-ink"] = fill, ink
-    colors.update(up=p.increase, down=p.decrease, total=p.total, page="#f7f8fa" if p is LIGHT else "#121316")
+    colors.update(up=p.increase, down=p.decrease, total=p.total, page="#f7f8fa" if p is LIGHT else "#121316", band="#0b3a78" if p is LIGHT else "#132c52")
     return " ".join(f"--{name}: {color};" for name, color in colors.items())
 
 

@@ -73,7 +73,7 @@ def composition(series: Series, side: str, t: Translator) -> tuple[list[Statemen
 
 def leader_rows(standing: Standing) -> list[tuple[str, str, float, bool]]:
     """(qisqa nom, to'liq nom, summa, shu tashkilotmi)."""
-    return [(f"{standing.rank if own else i}. {_shorten(name)}", name, value, own) for i, (name, value, own) in enumerate(standing.top, 1)]
+    return [(f"{standing.rank if own else i}. {shorten(name)}", name, value, own) for i, (name, value, own) in enumerate(standing.top, 1)]
 
 
 def money_ticks(low: float, high: float) -> list[float]:
@@ -101,9 +101,9 @@ def _unbroken(statements: list[Statement]) -> list[Statement]:
     return statements[max(start, 0):] if len(statements) - start >= 3 else statements
 
 
-def _shorten(name: str, width: int = 26) -> str:
+def shorten(name: str, width: int = 26) -> str:
     """Tashkiliy shakl va qo'shtirnoqlarsiz qisqa nom."""
     text = " ".join(w for w in name.translate(str.maketrans("", "", '"“”«»<>')).split()
-                    if w.upper().strip(".") not in {"AJ", "АJ", "ATB", "АТБ", "AO", "АО", "XAB", "AITB", "ATIB", "QK", "ST", "XATB", "AT", "MCHJ"})
+                    if w.upper().strip(".") not in {"AJ", "АJ", "ATB", "АТБ", "AO", "АО", "XAB", "AITB", "ATIB", "QK", "ST", "XATB", "AT", "MCHJ", "АЖ", "МЧЖ"})
     text = text or name
     return text if len(text) <= width else text[: width - 1].rstrip() + "…"

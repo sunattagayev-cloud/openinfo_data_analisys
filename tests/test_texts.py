@@ -11,7 +11,7 @@ import pytest
 
 from openinfo import signals
 from openinfo.analysis import LAYOUTS, RATIOS, Change
-from openinfo.i18n import LANGUAGES, Translator, messages
+from openinfo.i18n import LANGUAGES, Translator, messages, ratio_diff
 from openinfo.market import position, quarterly
 from openinfo.narrative import build_narrative, profit_sentence, sentence
 from openinfo.periods import Period
@@ -183,3 +183,17 @@ def test_roe_driver_handles_sign_changes(now, before, expected):
     from openinfo.analysis import DuPont
     from openinfo.narrative import _driver
     assert _driver(DuPont(*now), DuPont(*before)) == expected
+
+
+@pytest.mark.parametrize("value, unit, shown", [(0.09876, "%", "9,88%"), (1.5, "x", "1,50"), (45.0, "days", "45,00\u00a0kun"), (3.456, "years", "3,46\u00a0yil")])
+def test_ratios_have_two_decimals(value, unit, shown):
+    assert Translator("uz").ratio_value(value, unit) == shown
+
+
+def test_ratio_change_matches_the_numbers_on_screen():
+    """9,88% va 9,75% yonida farq -0,13 bo'lishi kerak, yaxlitlanmagan -0,138 emas."""
+    t = Translator("uz")
+    assert (t.ratio_value(0.098846, "%"), t.ratio_value(0.097466, "%")) == ("9,88%", "9,75%")
+    assert t.ratio_change(ratio_diff(0.097466, 0.098846, "%"), "%") == "−0,13\u00a0f.p."
+    assert t.ratio_change(ratio_diff(0.10001, 0.10002, "%"), "%") == "0"
+    assert ratio_diff(None, 0.1, "%") is None
