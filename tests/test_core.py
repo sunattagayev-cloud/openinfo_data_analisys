@@ -157,6 +157,14 @@ class FakeClient:
 def test_microfinance_is_separated_from_banks():
     assert catalog.is_microfinance('"ROHAT MIKROMOLIYA TASHKILOTI" aksiyadorlik jamiyati')
     assert not catalog.is_microfinance('"Mikrokreditbank" aksiyadorlik-tijorat banki')
+
+
+@pytest.mark.parametrize("name, bank", [('"TAYANCH MIKROMOLIYA BANKI" aksiyadorlik jamiyati', True), ("“Алиф” микромолия банки АЖ", True),
+                                        ("АО «Микрофинансовый банк Алиф»", True), ('"ROHAT MIKROMOLIYA TASHKILOTI" AJ', False)])
+def test_microfinance_company_that_became_a_bank_is_a_bank(name, bank):
+    assert catalog.in_sector("bank", "bank", name) is bank
+    assert catalog.in_sector("microfinance", "bank", name) is not bank
+    assert catalog.in_sector("microfinance", "microfinance", name) is not bank  # eski MMT shaklidagi hisobotlari ham
     banks = {o.short_name for o in catalog.load_directory(FakeClient(), "bank")}
     assert "Asakabank" in banks and '"AGAT CREDIT" AJ MMT' not in banks
 

@@ -10,7 +10,7 @@ from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
 
-from openinfo.catalog import branch_code, is_microfinance
+from openinfo.catalog import branch_code, in_sector
 from openinfo.config import ENDPOINTS
 from openinfo.history import normalize_units, restore_partial
 from openinfo.market import period_key
@@ -36,7 +36,7 @@ def collect(raw: Path, sector: str) -> dict[int, dict]:
         seen: dict[tuple[int, Period], str] = {}
         for record in read_raw(raw / f"{key}.jsonl.gz"):
             org = record["org"]
-            if endpoint.form == "bank" and is_microfinance(org["name"] or "") != (sector == "microfinance"):
+            if not in_sector(sector, endpoint.form, org["name"] or ""):
                 continue
             period, member = Period(*record["period"]), members[org["id"]]
             slot = (org["id"], period)

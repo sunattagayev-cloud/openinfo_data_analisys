@@ -22,7 +22,7 @@ from pathlib import Path
 
 from openinfo import status
 from openinfo.analysis import metric, ratio_of
-from openinfo.catalog import ReportRef, branch_code, is_microfinance, one_per_period, report_ref, ticker_name
+from openinfo.catalog import ReportRef, branch_code, in_sector, one_per_period, report_ref, ticker_name
 from openinfo.config import ENDPOINTS, SECTORS
 from openinfo.i18n import LANGUAGES, Translator
 from openinfo.market import Market, load_market
@@ -78,7 +78,7 @@ def collect(raw: Path, sector: str) -> list[Org]:
     for endpoint in SECTORS[sector].sources:
         for record in read_raw(raw / f"{endpoint}.jsonl.gz"):
             info = record["org"]
-            if ENDPOINTS[endpoint].form == "bank" and is_microfinance(info["name"] or "") != (sector == "microfinance"):
+            if not in_sector(sector, ENDPOINTS[endpoint].form, info["name"] or ""):
                 continue
             org = found.setdefault(info["id"], Org(sector, info))
             org.records[endpoint, record["id"]] = record

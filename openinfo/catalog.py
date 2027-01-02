@@ -11,6 +11,9 @@ from .periods import Period, detect_period
 
 _MICROFINANCE_NAME = re.compile(r"mikromoliya|микромолия|микрофинанс|mikrokredit tashkilot|микрокредит ташкилот|\bMMT\b|\bММТ\b", re.I)
 
+# Bank maqomini olgan mikromoliya tashkiloti (masalan, "TAYANCH MIKROMOLIYA BANKI") - bank.
+_MICROFINANCE_BANK = re.compile(r"(mikromoliya|микромолия)\s+(bank|банк)|микрофинансов\w*\s+банк", re.I)
+
 
 @dataclass(frozen=True)
 class Organization:
@@ -46,7 +49,15 @@ def branch_code(okonh) -> str:
 
 
 def is_microfinance(name: str) -> bool:
-    return bool(_MICROFINANCE_NAME.search(name or ""))
+    return bool(_MICROFINANCE_NAME.search(name or "")) and not _MICROFINANCE_BANK.search(name or "")
+
+
+def in_sector(sector_key: str, form: str, name: str) -> bool:
+    """Hisobot shu sohaga tegishlimi. Bank bo'limida mikromoliya tashkilotlari ham bor, bankka aylanganining
+    eski hisobotlari esa mikromoliya bo'limida qolishi mumkin: ikkalasini nomi ajratadi."""
+    if form == "bank":
+        return is_microfinance(name) == (sector_key == "microfinance")
+    return form != "microfinance" or not _MICROFINANCE_BANK.search(name or "")
 
 
 def load_directory(client: OpenInfoClient, sector_key: str) -> list[Organization]:
@@ -105,11 +116,8 @@ def one_per_period(refs: list[ReportRef], sources: tuple[str, ...]) -> list[Repo
 
 
 def _only_sector(rows: list[dict], sector_key: str, endpoint_key: str) -> list[dict]:
-    """Bank bo'limida mikromoliya tashkilotlari ham bor - ularni ajratamiz."""
-    if ENDPOINTS[endpoint_key].form != "bank":
-        return rows
-    wanted = sector_key == "microfinance"
-    return [r for r in rows if is_microfinance(r.get("organization_name") or "") == wanted]
+    form = ENDPOINTS[endpoint_key].form
+    return [r for r in rows if in_sector(sector_key, form, r.get("organization_name") or "")]
 
 
 def _organizations(rows: list[dict]) -> list[Organization]:

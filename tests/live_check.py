@@ -61,8 +61,7 @@ def check_registry() -> None:
             if not new:
                 break
             listed |= new
-        missing = [f"{m.short} {m.inn}" for m in load_market("microfinance").members.values() if m.inn not in listed
-                   and "BANKI" not in m.short.upper()]  # mikromoliya banklari banklar ro'yxatida turadi
+        missing = [f"{m.short} {m.inn}" for m in load_market("microfinance").members.values() if m.inn not in listed]
         print(f"{'OGOH' if missing else 'OK  '}  Markaziy bank reyestri: {len(listed)} ta STIR, unda yo'qlari: {missing}")
     except requests.RequestException as error:
         print(f"OGOH  Markaziy bank reyestri ochilmadi: {type(error).__name__}")

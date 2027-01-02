@@ -32,6 +32,12 @@ def test_company_of_another_kind_is_left_out_of_banks():
     assert not {"312024342", "306834286"} & {m.inn for m in load_market("bank").members.values()}
 
 
+def test_tayanch_is_among_banks():
+    """2025-yil 24-oktabrda bank litsenziyasini olgan, sobiq "Tayyab Finance" mikromoliya tashkiloti."""
+    assert "309942744" in {m.inn for m in load_market("bank").members.values()}
+    assert "309942744" not in {m.inn for m in load_market("microfinance").members.values()}
+
+
 def test_every_closed_company_was_in_the_data():
     """STIR xato yozilsa, tashkilot chiqib ketmaydi: har bir satr jamlanmadagi tashkilotga mos kelishi kerak."""
     known = {m["inn"] for sector in SECTORS for m in json.loads((DATA / f"{sector}.json").read_text(encoding="utf-8"))["members"]}
